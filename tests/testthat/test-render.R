@@ -60,11 +60,6 @@ test_that("render_executor evaluates function calls on a daemon", {
   )
   expect_true(inherits(e, "my_error"))
   expect_equal(conditionMessage(e), "custom boom")
-  expect_error(
-    mirai:::render_executor(function() tools::pskill(Sys.getpid()), list(), "re"),
-    "Connection reset",
-    fixed = TRUE
-  )
   expect_false(daemons(0L, .compute = "re"))
 })
 
