@@ -38,6 +38,9 @@ Suggests:
 Enhances: 
     parallel,
     promises
+Remotes: 
+    shikokuchuo/knitr@compute,
+    shikokuchuo/litedown@compute
 VignetteBuilder: 
     litedown
 Remotes:
