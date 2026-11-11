@@ -14,7 +14,7 @@
 #'  For local mirai requests, the default transport for inter-process
 #'  communications is platform-dependent: abstract Unix domain sockets on Linux,
 #'  Unix domain sockets on MacOS, Solaris and other POSIX platforms, and named
-#'  pipes on Windows.
+#'  pipes on Windows. Unix domain socket files are created in [tempdir()].
 #'
 #'  This may be overridden by specifying 'url' in [daemons()] and launching
 #'  daemons using [launch_local()].
@@ -58,7 +58,7 @@
     },
     {
       .command <<- file.path(R.home("bin"), "Rscript")
-      .urlscheme <<- "ipc:///tmp/"
+      .urlscheme <<- paste0("ipc://", tempdir(), "/")
     }
   )
 }

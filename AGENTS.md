@@ -49,7 +49,7 @@ These are dot-prefixed and inscrutable on first read:
 - `._` — error message templates, `hash = TRUE` for fast lookup
 - `.command`, `.urlscheme`, `cli_enabled` — populated in `.onLoad`
 
-`.onLoad` sets the URL scheme by platform: `abstract://` (Linux abstract Unix sockets), `ipc:///tmp/` (macOS/POSIX Unix sockets), `ipc://` (Windows named pipes). Override via `url` argument to `daemons()`.
+`.onLoad` sets the URL scheme by platform: `abstract://` (Linux abstract Unix sockets), `ipc://` with `tempdir()` (macOS/POSIX Unix sockets), `ipc://` (Windows named pipes). Override via `url` argument to `daemons()`.
 
 ## Codebase shape (`R/`, 10 files)
 
