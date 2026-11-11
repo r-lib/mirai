@@ -1,6 +1,7 @@
 # mirai (development version)
 
-* Local Unix domain sockets now use R's session temporary directory instead of `/tmp`, respecting the temporary directory selected when R starts.
+* Local Unix domain socket files now use R's session temporary directory instead of `/tmp`, respecting the temporary directory selected when R starts.
+* Daemon launch commands now escape quotes in URLs, including those in temporary directory names.
 
 # mirai 2.7.4
 

@@ -729,7 +729,7 @@ ephemeral_daemon <- function(data, timeout) {
   sock <- req_socket(url)
   system2(
     .command,
-    args = c("-e", shQuote(sprintf("mirai:::.daemon(\"%s\")", url))),
+    args = c("-e", shQuote(sprintf("mirai:::.daemon(%s)", encodeString(url, quote = '"')))),
     stdout = FALSE,
     stderr = FALSE,
     wait = FALSE

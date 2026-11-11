@@ -62,6 +62,14 @@ test_identical(local_url(tcp = TRUE), "tcp://127.0.0.1:0")
 test_true(grepl("5555", local_url(tcp = TRUE, port = 5555), fixed = TRUE))
 if (!Sys.info()[["sysname"]] %in% c("Linux", "Windows")) {
   test_identical(dirname(sub("^ipc://", "", local_url())), tempdir())
+  local({
+    path <- file.path(dirname(tempdir()), paste0('"', Sys.getpid()))
+    dir.create(path)
+    on.exit(unlink(path, recursive = TRUE))
+    code <- 'stopifnot(identical(mirai::mirai(42L, .timeout = 5000L)[], 42L))'
+    test_zero(system2(file.path(R.home("bin"), "Rscript"), c("-e", shQuote(code)),
+                      env = paste0("TMPDIR=", shQuote(path))))
+  })
 }
 test_type("list", ssh_config("ssh://remotehost"))
 test_type("list", ssh_config("ssh://remotehost", tunnel = TRUE))
@@ -183,6 +191,16 @@ connection && {
 }
 # additional daemons tests
 connection && {
+  if (.Platform$OS.type == "unix") {
+    for (dispatcher in c(FALSE, TRUE)) {
+      url <- paste0("ipc://", file.path(tempdir(), 'mirai "quoted"'))
+      test_true(daemons(url = url, dispatcher = dispatcher))
+      m <- mirai(42L)
+      test_zero(system(launch_remote(1L, maxtasks = 1L)))
+      test_identical(m[], 42L)
+      test_false(daemons(0L))
+    }
+  }
   Sys.sleep(1L)
   test_true(daemons(url = value <- local_url(), dispatcher = FALSE))
   test_identical(status()$daemons, value)

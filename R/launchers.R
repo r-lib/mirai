@@ -503,7 +503,11 @@ http_config <- function(
 #' `local_url()` generates a random URL for the platform's default inter-process
 #' communications transport: abstract Unix domain sockets on Linux, Unix domain
 #' sockets on MacOS, Solaris and other POSIX platforms, and named pipes on
-#' Windows. Unix domain sockets are created in [tempdir()].
+#' Windows. Unix domain socket files are created in [tempdir()].
+#'
+#' The full socket path must fit the platform's Unix domain socket path limit.
+#' If the temporary directory path is too long, select a shorter temporary
+#' directory when starting R, or supply a shorter `url` to [daemons()].
 #'
 #' @param tls (logical) whether to use TLS (scheme 'tls+tcp://').
 #' @param port (integer) port number. `0` assigns a free ephemeral port. For

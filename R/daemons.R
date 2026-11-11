@@ -676,8 +676,8 @@ parse_tls <- function(tls) {
 
 args_daemon_direct <- function(url, dots, rs, tls = NULL) {
   sprintf(
-    "mirai::daemon(\"%s\",dispatcher=FALSE%s%s,rs=c(%s))",
-    url,
+    "mirai::daemon(%s,dispatcher=FALSE%s%s,rs=c(%s))",
+    encodeString(url, quote = '"'),
     dots,
     parse_tls(tls),
     paste0(rs, collapse = ",")
@@ -685,7 +685,7 @@ args_daemon_direct <- function(url, dots, rs, tls = NULL) {
 }
 
 args_daemon_disp <- function(url, dots, rs = NULL, tls = NULL) {
-  sprintf("mirai::daemon(\"%s\"%s%s)", url, dots, parse_tls(tls))
+  sprintf("mirai::daemon(%s%s%s)", encodeString(url, quote = '"'), dots, parse_tls(tls))
 }
 
 inproc_url <- function() sprintf("inproc://%s", random(12L))
