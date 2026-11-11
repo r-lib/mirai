@@ -196,7 +196,7 @@ connection && {
       url <- paste0("ipc://", file.path(tempdir(), 'mirai "quoted"'))
       test_true(daemons(url = url, dispatcher = dispatcher))
       m <- mirai(42L)
-      test_zero(system(launch_remote(1L, maxtasks = 1L)))
+      test_zero(system(launch_remote(1L, maxtasks = 1L, autoexit = FALSE)))
       test_identical(m[], 42L)
       test_false(daemons(0L))
     }
