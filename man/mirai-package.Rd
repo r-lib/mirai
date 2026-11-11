@@ -20,7 +20,7 @@ cross-language data types.
 For local mirai requests, the default transport for inter-process
 communications is platform-dependent: abstract Unix domain sockets on Linux,
 Unix domain sockets on MacOS, Solaris and other POSIX platforms, and named
-pipes on Windows. Unix domain sockets are created in \code{\link[=tempdir]{tempdir()}}.
+pipes on Windows. Unix domain socket files are created in \code{\link[=tempdir]{tempdir()}}.
 
 This may be overridden by specifying 'url' in \code{\link[=daemons]{daemons()}} and launching
 daemons using \code{\link[=launch_local]{launch_local()}}.
