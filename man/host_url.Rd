@@ -41,7 +41,7 @@ detected, the computer's hostname will be used as a fallback.
 \code{local_url()} generates a random URL for the platform's default inter-process
 communications transport: abstract Unix domain sockets on Linux, Unix domain
 sockets on MacOS, Solaris and other POSIX platforms, and named pipes on
-Windows.
+Windows. Unix domain sockets are created in \code{\link[=tempdir]{tempdir()}}.
 }
 \examples{
 host_url()
