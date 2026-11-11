@@ -1,5 +1,7 @@
 # mirai (development version)
 
+* Local Unix domain sockets now use R's session temporary directory instead of `/tmp`, respecting the temporary directory selected when R starts.
+
 # mirai 2.7.4
 
 #### Updates

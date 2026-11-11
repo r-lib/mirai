@@ -60,6 +60,9 @@ test_true(all(startsWith(host_url(tls = TRUE), "tls")))
 test_true(all(grepl("5555", host_url(port = 5555), fixed = TRUE)))
 test_identical(local_url(tcp = TRUE), "tcp://127.0.0.1:0")
 test_true(grepl("5555", local_url(tcp = TRUE, port = 5555), fixed = TRUE))
+if (!Sys.info()[["sysname"]] %in% c("Linux", "Windows")) {
+  test_identical(dirname(sub("^ipc://", "", local_url())), tempdir())
+}
 test_type("list", ssh_config("ssh://remotehost"))
 test_type("list", ssh_config("ssh://remotehost", tunnel = TRUE))
 test_equal(ssh_config("ssh://user@remotehost")$args[[1L]][2L], "user@remotehost")
