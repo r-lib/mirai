@@ -186,9 +186,14 @@ mirai_map <- function(.x, .f, ..., .args = list(), .promise = NULL, .compute = N
     )
   } else {
     expr <- quote(do.call(.f, c(as.list(.x), .args), quote = TRUE))
+    dn <- if (is.matrix(.x)) dimnames(.x)
+    cn <- dn[[2L]]
     `names<-`(
-      lapply(seq_len(dx[1L]), function(i) dispatch_one(.x[i, ], expr)),
-      if (is.matrix(.x)) dimnames(.x)[[1L]]
+      lapply(seq_len(dx[1L]), function(i) {
+        row <- .x[i, ]
+        dispatch_one(if (is.null(cn)) row else `names<-`(row, cn), expr)
+      }),
+      dn[[1L]]
     )
   }
 
