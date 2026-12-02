@@ -1,5 +1,9 @@
 # mirai (development version)
 
+#### Updates
+
+* Improves performance by reducing NNG task-thread contention in nanonext.
+
 # mirai 2.7.4
 
 #### Updates
