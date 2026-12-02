@@ -42,23 +42,23 @@ table for a new host or platform rather than replacing values across hosts.
 
 ### Apple M4 Pro — macOS arm64, bare metal
 
-Best across four sequential passes, each itself best-of-3. The single dated
-entry below records their context.
+Best across the dated four-pass experiments below, each pass itself best-of-3.
+The measured column identifies the experiment and pass.
 
 | row | best | measured |
 |---|---|---|
-| sequential rt, dispatcher | 102.0 us/rt | 2026-12-02 (run 4) |
-| sequential rt, direct | 64.0 us/rt | 2026-12-02 (run 1) |
-| burst, dispatcher | 10,030.1 tasks/s | 2026-12-02 (run 3) |
-| burst, direct | 20,920.5 tasks/s | 2026-12-02 (run 3) |
-| map trivial f, dispatcher | 99.2 us/elt | 2026-12-02 (run 3) |
-| map trivial f, direct | 41.9 us/elt | 2026-12-02 (run 2) |
-| payload 8,000 B, dispatcher | 110.0 us/rt | 2026-12-02 (run 1) |
-| payload 8,000 B, direct | 67.0 us/rt | 2026-12-02 (run 4) |
-| payload 800,000 B, dispatcher | 1,915.0 us/rt | 2026-12-02 (run 3) |
-| payload 800,000 B, direct | 1,615.0 us/rt | 2026-12-02 (run 4) |
-| payload 8,000,000 B, dispatcher | 17,400.0 us/rt | 2026-12-02 (run 4) |
-| payload 8,000,000 B, direct | 17,333.3 us/rt | 2026-12-02 (run 4) |
+| sequential rt, dispatcher | 93.0 us/rt | 2026-12-02 (phase 1, run 3) |
+| sequential rt, direct | 63.0 us/rt | 2026-12-02 (phase 1, run 4) |
+| burst, dispatcher | 13,661.2 tasks/s | 2026-12-02 (phase 1, run 4) |
+| burst, direct | 21,141.6 tasks/s | 2026-12-02 (phase 1, run 3) |
+| map trivial f, dispatcher | 44.1 us/elt | 2026-12-02 (phase 1, run 3) |
+| map trivial f, direct | 41.9 us/elt | 2026-12-02 (phase 0, run 2) |
+| payload 8,000 B, dispatcher | 101.0 us/rt | 2026-12-02 (phase 1, run 1) |
+| payload 8,000 B, direct | 67.0 us/rt | 2026-12-02 (phase 0, run 4) |
+| payload 800,000 B, dispatcher | 1,835.0 us/rt | 2026-12-02 (phase 1, run 4) |
+| payload 800,000 B, direct | 1,615.0 us/rt | 2026-12-02 (phase 0, run 4) |
+| payload 8,000,000 B, dispatcher | 17,400.0 us/rt | 2026-12-02 (phase 0, run 4) |
+| payload 8,000,000 B, direct | 17,333.3 us/rt | 2026-12-02 (phase 0, run 4) |
 
 ## Run log
 
@@ -74,4 +74,17 @@ on the host, without a container, using an isolated R library for the current
 checkout. Only the best value across all four passes is retained in the table
 above.
 
+Status: all four passes and every roundtrip correctness check passed.
+
+## 2026-12-02 — phase 1 NNG task-thread cap, four bare-metal macOS runs (0f2872ce, 0857d27c3)
+
+Four sequential passes using mirai 2.7.4.9000 (0f2872ce plus the nanonext
+GitHub remote metadata) and nanonext 1.10.4.9000 (0857d27c3) under R 4.6.2.
+The host was a 14-core Apple M4 Pro with 48 GiB RAM running macOS on Darwin
+27.2.0 arm64. The benchmark ran directly on the host, without a container,
+using installed checkouts in the user R library and a bundled nanonext build.
+Only the best value across all four passes is retained in the table above.
+
+Results: new bests in 7 of 12 rows, including dispatcher burst at 13,661.2
+tasks/s and dispatcher map at 44.1 us/elt; the other rows retain phase 0 values.
 Status: all four passes and every roundtrip correctness check passed.
