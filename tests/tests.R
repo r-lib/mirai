@@ -213,6 +213,10 @@ connection && {
   mres <- mirai_map(data.frame(1:3, 3:1), sum, .args = list(3L))[.flat]
   test_true(all(mres == 7L))
   test_null(names(mres))
+  mat1 <- matrix(1:2, nrow = 2L, dimnames = list(c("a", "b"), "y"))
+  test_identical(mirai_map(mat1, function(x = 10L, y = 0L) x + y)[.flat], c(a = 11L, b = 12L))
+  mat11 <- matrix(1L, nrow = 1L, dimnames = list("a", "y"))
+  test_identical(mirai_map(mat11, function(x = 10L, y = 0L) x + y)[.flat], c(a = 11L))
   test_true(all(mirai_map(list(c(a = 1, b = 1, c = 1), 3), sum)[.flat] == 3))
   test_error(mirai_map(list("a"), function(x) x + 1L)[.flat])
   test_type("language", mirai_map(list(quote(1+2)), identity)[][[1]])
