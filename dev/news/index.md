@@ -2,6 +2,11 @@
 
 ## mirai (development version)
 
+##### Updates
+
+- Improves performance by reducing NNG task-thread contention in
+  nanonext.
+
 ## mirai 2.7.4
 
 CRAN release: 2026-11-02
