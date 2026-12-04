@@ -48,9 +48,9 @@ test_that("mirai cancellation preserves daemon state", {
   on.exit(if (cli_mocked) restore_binding(ns, "cli_enabled", original_cli), add = TRUE)
   mp <- mirai_map(30, Sys.sleep)
   stop_mirai(mp)
-  expect_error(mp[.stop], "In index", fixed = TRUE)
+  expect_snapshot(mp[.stop], error = TRUE)
   mp <- mirai_map(0L, function(x) signalCondition(structure(class = c("interrupt", "condition"), list())))
-  expect_error(mp[.stop], "Interrupted", fixed = TRUE)
+  expect_snapshot(mp[.stop], error = TRUE)
   restore_binding(ns, "cli_enabled", original_cli)
   cli_mocked <- FALSE
 

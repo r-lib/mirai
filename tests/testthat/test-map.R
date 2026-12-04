@@ -41,23 +41,19 @@ test_that("mirai_map collects results and propagates errors", {
   expect_true(all(mres == 7L))
   expect_null(names(mres))
   expect_true(all(mirai_map(list(c(a = 1, b = 1, c = 1), 3), sum)[.flat] == 3))
-  expect_error(mirai_map(list("a"), function(x) x + 1L)[.flat])
+  expect_snapshot(mirai_map(list("a"), function(x) x + 1L)[.flat], cran = TRUE, error = TRUE)
   expect_type(mirai_map(list(quote(1 + 2)), identity)[][[1]], "language")
   expect_s3_class(
     mirai_map(data.frame(x = as.Date("2020-01-01")), identity)[][[1]],
     "Date"
   )
   expect_true(is_mirai_error(mirai_map(1:2, function(x) daemons(1))[][[1]]))
-  expect_error(
-    mirai_map(1:2, identity, 1),
-    "all `...` arguments must be named",
-    fixed = TRUE
-  )
+  expect_snapshot(mirai_map(1:2, identity, 1), cran = TRUE, error = TRUE)
   expect_identical(mirai_map(list(1, NULL), is.null)[], list(FALSE, TRUE))
   expect_true(all(
     mirai_map(1:2, function(x) x + y, as.environment(list(y = 10)))[.flat] == 11:12
   ))
-  expect_error(everywhere(), "missing expression, perhaps wrap in {}?", fixed = TRUE)
-  expect_error(everywhere({}, 1), "all `...` arguments must be named", fixed = TRUE)
+  expect_snapshot(everywhere(), cran = TRUE, error = TRUE)
+  expect_snapshot(everywhere({}, 1), cran = TRUE, error = TRUE)
   expect_false(daemons(0L))
 })

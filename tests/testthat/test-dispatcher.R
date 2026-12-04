@@ -125,8 +125,8 @@ test_that("dispatcher configuration, launching, and synchronous profiles work", 
   with_daemons("seq", {
     everywhere({}, foo = "bar")
     expect_true(mirai(foo)[] == "bar")
-    expect_error(launch_local(), "daemons cannot be launched", fixed = TRUE)
-    expect_error(launch_remote(), "synchronous compute profiles", fixed = TRUE)
+    expect_snapshot(launch_local(), error = TRUE)
+    expect_snapshot(launch_remote(), error = TRUE)
     task <- mirai(substitute())
   })
   sync_reset <- daemons(0, .compute = "seq")

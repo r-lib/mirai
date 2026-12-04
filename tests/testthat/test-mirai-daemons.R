@@ -83,12 +83,11 @@ test_that("mirai tasks and daemon compute profiles work", {
   expect_type(mlc, "character")
   expect_s3_class(mlc, "miraiLaunchCmd")
   expect_printable(mlc)
-  expect_error(
+  expect_snapshot(
     launch_remote(1L, remote = remote_config(command = "echo", args = "invalid")),
-    "must be an element",
-    fixed = TRUE
+    cran = TRUE, error = TRUE
   )
-  expect_error(
+  expect_snapshot(
     launch_remote(
       3L,
       remote = remote_config(
@@ -96,8 +95,7 @@ test_that("mirai tasks and daemon compute profiles work", {
         args = list(c("test", "."), c("test", "."))
       )
     ),
-    "must equal the length",
-    fixed = TRUE
+    cran = TRUE, error = TRUE
   )
   expect_false(daemons(0L))
 
@@ -132,11 +130,7 @@ test_that("mirai tasks and daemon compute profiles work", {
   if (!unresolved(mn$data)) expect_true(mn$data == "test1")
   if (!unresolved(mp$data)) expect_true(mp$data == 3)
   expect_type(status(.compute = "new")[["connections"]], "integer")
-  expect_error(
-    mirai_map(1:2, "a function", .compute = "new"),
-    "must be of type function, not character",
-    fixed = TRUE
-  )
+  expect_snapshot(mirai_map(1:2, "a function", .compute = "new"), cran = TRUE, error = TRUE)
   expect_false(daemons(0L, .compute = "new"))
 })
 
@@ -169,10 +163,9 @@ test_that("URL-based daemon configurations work", {
     ),
     "character"
   )
-  expect_error(
+  expect_snapshot(
     launch_remote(remote = ssh_config("ssh://127.0.0.1:5456", tunnel = TRUE)),
-    "127.0.0.1",
-    fixed = TRUE
+    cran = TRUE, error = TRUE
   )
   expect_false(daemons(0L))
   d <- daemons(

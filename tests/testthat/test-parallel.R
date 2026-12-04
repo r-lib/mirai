@@ -61,11 +61,7 @@ test_that("mirai clusters support parallel operations and RNG streams", {
   )
   res <- clusterEvalQ(expr = globalenv()[[".Random.seed"]][[1L]])
   expect_type(res[[1L]], "integer")
-  expect_error(
-    clusterEvalQ(cluster, elephant()),
-    "Error in elephant(): could not find function \"elephant\"",
-    fixed = TRUE
-  )
+  expect_snapshot(clusterEvalQ(cluster, elephant()), cran = TRUE, error = TRUE)
   expect_null(stop_cluster(cluster))
 
   cl <- make_cluster(1)
@@ -92,11 +88,7 @@ test_that("mirai clusters support parallel operations and RNG streams", {
   )
   expect_identical(parSapply(cl, 1:20, get("+"), 3), as.double(4:23))
   expect_null(stopCluster(cl))
-  expect_error(
-    parLapply(cluster, 1:10, runif),
-    "cluster is no longer active",
-    fixed = TRUE
-  )
+  expect_snapshot(parLapply(cluster, 1:10, runif), cran = TRUE, error = TRUE)
 
   url_cluster <- make_cluster(url = local_url())
   on.exit({
