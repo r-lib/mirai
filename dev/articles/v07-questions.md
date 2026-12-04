@@ -151,7 +151,9 @@ Random Number Generation in the reference vignette).
 
 A mirai call usually requires package-namespaced functions. However,
 development packages are often loaded dynamically by
-`devtools::load_all()` or `pkgload::load_all()` for quick iteration.
+`devtools::load_all()` or
+[`pkgload::load_all()`](https://pkgload.r-lib.org/reference/load_all.html)
+for quick iteration.
 
 Use
 [`everywhere()`](https://mirai.r-lib.org/dev/reference/everywhere.md) to

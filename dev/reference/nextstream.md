@@ -73,7 +73,7 @@ nextstream()
 #> [6]  1750100714 -2071934474
 
 nextget("url")
-#> [1] "inproc://c251abd6f505d6027960a5db"
+#> [1] "inproc://b51e318580923552fb307fa4"
 
 daemons(0)
 
