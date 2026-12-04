@@ -10,20 +10,22 @@ Claude Code users: add `.claude/CLAUDE.md` containing `@../AGENTS.md` to import 
 
 ## Commands
 
-```r
-source("tests/tests.R")               # run the full suite (single-file minitest)
-devtools::document()                  # roxygen2 -> man/, NAMESPACE
-source("dev/vignettes/precompile.R")  # rebuild pre-compiled vignettes
-rmarkdown::render("README.Rmd")       # rebuild README
+```bash
+NOT_CRAN=false Rscript -e 'testthat::test_local()'  # reduced development suite
+NOT_CRAN=true Rscript -e 'testthat::test_local()'   # extended development suite
+Rscript -e 'devtools::document()'                   # roxygen2 -> man/, NAMESPACE
+Rscript dev/vignettes/precompile.R                  # rebuild pre-compiled vignettes
+Rscript -e 'rmarkdown::render("README.Rmd")'        # rebuild README
 ```
 
 ```bash
-R CMD build .
-R CMD check --no-manual --compact-vignettes=gs+qpdf mirai_*.tar.gz   # matches CI
+R CMD build --compact-vignettes=gs+qpdf .
+env -u NOT_CRAN R CMD check --no-manual mirai_*.tar.gz
+NOT_CRAN=true R CMD check --no-manual mirai_*.tar.gz
 ```
 
-- `NOT_CRAN=true` gates extended tests (daemon connectivity, dispatcher).
-- `tests/testthat/tests.R` is a one-line shim (`source("../tests.R")`) so testthat-aware tooling discovers the suite — not a parallel testthat run.
+- Tests use sequential testthat 3e. `NOT_CRAN=true` gates extended tests (daemon connectivity, dispatcher).
+- `test_local()` sets `NOT_CRAN=true` when the variable is unset. Set `NOT_CRAN=false` explicitly to verify the reduced suite through this entry point; the unset-variable `R CMD check` is the authoritative CRAN-like verification.
 
 ## Vignettes are pre-compiled
 
@@ -37,7 +39,7 @@ Never edit `vignettes/v0X-*.Rmd` directly.
 
 ## Formatter
 
-Air, configured in `air.toml`: width 100, 2-space indent, `persistent-line-breaks = false`. **`tests/` is excluded** — don't reformat `tests/tests.R`.
+Air, configured in `air.toml`: width 100, 2-space indent, `persistent-line-breaks = false`. **`tests/` is excluded** — don't reformat the test files.
 
 ## Internal state (package-level envs in `R/mirai-package.R`)
 
