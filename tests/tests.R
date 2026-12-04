@@ -18,6 +18,10 @@ NOT_CRAN <- Sys.getenv("NOT_CRAN") == "true"
 
 test_library("mirai")
 connection <- !is_error_value(collect_mirai(mirai(TRUE, .timeout = 2000L)))
+connection && NOT_CRAN && {
+  launch_args <- mirai(commandArgs(FALSE))[]
+  test_true(any(startsWith(launch_args, "--file=") & endsWith(launch_args, "mirai-child.R")))
+}
 # core tests
 test_null(info())
 test_type("list", status())
