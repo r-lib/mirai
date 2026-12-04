@@ -56,7 +56,8 @@
 <h2 class="pkg-version" data-toc-text="development version" id="mirai-development-version">mirai (development version)<a class="anchor" aria-label="anchor" href="#mirai-development-version"></a></h2>
 <div class="section level5">
 <h5 id="updates-development-version">Updates<a class="anchor" aria-label="anchor" href="#updates-development-version"></a></h5>
-<ul><li>Improves performance by reducing NNG task-thread contention in nanonext.</li>
+<ul><li>Local daemons are now launched from a static script rather than <code>Rscript -e</code>, leaving no temporary command file on Windows, and package tests no longer need to sleep after <code>daemons(0)</code> (<a href="https://github.com/r-lib/mirai/issues/675" class="external-link">#675</a>).</li>
+<li>Improves performance by reducing NNG task-thread contention in nanonext.</li>
 </ul></div>
 </div>
     <div class="section level2">

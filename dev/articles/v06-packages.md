@@ -94,8 +94,8 @@ packages.
 
     - Use only one daemon with `dispatcher = FALSE` (stays within 2-core
       limit)
-    - Always reset with `daemons(0)` at end of examples/test files, then
-      sleep at least 1 second to ensure proper process exit
+    - Always reset with `daemons(0)` at end of examples/test files to
+      ensure proper process exit
     - Never modify `asyncdial` or `autoexit` defaults for
       [`daemon()`](https://mirai.r-lib.org/dev/reference/daemon.md) (or
       functions passing arguments to it like

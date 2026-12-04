@@ -67,7 +67,8 @@ These are dot-prefixed and inscrutable on first read:
   [`mirai_map()`](https://mirai.r-lib.org/dev/reference/mirai_map.md)
   collection options (`.flat`, `.progress`, `.stop`)
 - `._` — error message templates, `hash = TRUE` for fast lookup
-- `.command`, `.urlscheme`, `cli_enabled` — populated in `.onLoad`
+- `.command`, `.runner`, `.urlscheme`, `cli_enabled` — populated in
+  `.onLoad`
 
 `.onLoad` sets the URL scheme by platform: `abstract://` (Linux abstract
 Unix sockets), `ipc:///tmp/` (macOS/POSIX Unix sockets), `ipc://`

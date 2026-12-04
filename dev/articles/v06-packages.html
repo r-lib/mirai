@@ -192,7 +192,7 @@ position.</strong> Index by element name (e.g.,
 <li>Use only one daemon with <code>dispatcher = FALSE</code> (stays
 within 2-core limit)</li>
 <li>Always reset with <code>daemons(0)</code> at end of examples/test
-files, then sleep at least 1 second to ensure proper process exit</li>
+files to ensure proper process exit</li>
 <li>Never modify <code>asyncdial</code> or <code>autoexit</code>
 defaults for <code><a href="../reference/daemon.html">daemon()</a></code> (or functions passing arguments to it
 like <code><a href="../reference/daemons.html">daemons()</a></code>). This ensures processes exit with the host
