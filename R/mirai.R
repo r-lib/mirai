@@ -727,13 +727,7 @@ do_mirai <- function(expr, globals, .args, .timeout, envir) {
 ephemeral_daemon <- function(data, timeout) {
   url <- local_url()
   sock <- req_socket(url)
-  system2(
-    .command,
-    args = c("-e", shQuote(sprintf("mirai:::.daemon(\"%s\")", url))),
-    stdout = FALSE,
-    stderr = FALSE,
-    wait = FALSE
-  )
+  launch_daemon(sprintf("mirai:::.daemon(\"%s\")", url), stdout = FALSE, stderr = FALSE)
   req <- request(.context(sock), data, send_mode = 1L, recv_mode = 1L, timeout = timeout)
   `attr<-`(.subset2(req, "aio"), "sock", sock)
   invisible(req)

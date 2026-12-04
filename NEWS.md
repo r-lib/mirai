@@ -2,6 +2,7 @@
 
 #### Updates
 
+* Local daemons are now launched from a static script rather than `Rscript -e`, leaving no temporary command file on Windows, and package tests no longer need to sleep after `daemons(0)` (#675).
 * Improves performance by reducing NNG task-thread contention in nanonext.
 
 # mirai 2.7.4

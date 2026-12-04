@@ -18,6 +18,10 @@ NOT_CRAN <- Sys.getenv("NOT_CRAN") == "true"
 
 test_library("mirai")
 connection <- !is_error_value(collect_mirai(mirai(TRUE, .timeout = 2000L)))
+connection && NOT_CRAN && {
+  launch_args <- mirai(commandArgs(FALSE))[]
+  test_true(any(startsWith(launch_args, "--file=") & endsWith(launch_args, "mirai-child.R")))
+}
 # core tests
 test_null(info())
 test_type("list", status())
@@ -91,7 +95,6 @@ test_null(register_serial(c("test_klass2", "test_klass3"), list(serialize, seria
 test_equal(length(mirai:::.[["serial"]][[3L]]), 3L)
 # mirai and daemons tests
 connection && {
-  Sys.sleep(1L)
   .n <- function() m
   m <- mirai({
     Sys.sleep(0.1)
@@ -101,16 +104,13 @@ connection && {
   test_identical(call_mirai(m), m)
   test_type("integer", attr(m, "id"))
   if (!is_error_value(m$data)) test_equal(m$data, 3L)
-  Sys.sleep(1L)
   `lang obj` <- quote(m + n + 2L)
   args <- c(m = 2L, n = 4L)
   m <- mirai(.expr = `lang obj`, .args = args, .timeout = 2000L)
   if (!is_error_value(call_mirai(m)$data)) test_equal(m$data, 8L)
   test_false(stop_mirai(m))
-  Sys.sleep(1L)
   m <- mirai(mirai::on_daemon(), .timeout = 2000L)
   if (!is_error_value(m[])) test_true(m[])
-  Sys.sleep(1L)
   test_true(d <- daemons(1L, dispatcher = FALSE, asyncdial = FALSE, seed = 1546L))
   test_print(d)
   test_true(daemons_set())
@@ -154,12 +154,10 @@ connection && {
   test_error(launch_remote(1L, remote = remote_config(command = "echo", args = "invalid")), "must be an element")
   test_error(launch_remote(3L, remote = remote_config(command = "echo", args = list(c("test", "."), c("test", ".")))), "must equal the length")
   test_false(daemons(0L))
-  Sys.sleep(1L)
   test_true(daemons(1L, dispatcher = FALSE, maxtasks = 10L, walltime = 10000L, idletime = 20000L, cleanup = FALSE, output = TRUE, .compute = "new"))
   test_type("character", nextget("url", .compute = "new"))
   test_type("integer", nextstream(.compute = "new"))
   test_true(require_daemons("new", call = environment()))
-  Sys.sleep(1.5)
   run_checks_on <- function(.compute, check) {
     local_daemons(.compute)
     check
@@ -173,28 +171,24 @@ connection && {
   Sys.sleep(1L)
   if (!unresolved(mn$data)) test_equal(mn$data, "test1")
   if (!unresolved(mp$data)) test_equal(mp$data, 3)
-  Sys.sleep(1L)
   test_type("integer", status(.compute = "new")[["connections"]])
   test_error(mirai_map(1:2, "a function", .compute = "new"), "must be of type function, not character")
   test_false(daemons(0L, .compute = "new"))
 }
 # additional daemons tests
 connection && {
-  Sys.sleep(1L)
   test_true(daemons(url = value <- local_url(), dispatcher = FALSE))
   test_identical(status()$daemons, value)
   test_identical(nextget("url"), value)
   test_type("character", launch_remote(remote = remote_config(command = "echo", args = list(c("Test out:", ".", ">/dev/null")), rscript = "/usr/lib/R/bin/Rscript")))
   test_error(launch_remote(remote = ssh_config("ssh://127.0.0.1:5456", tunnel = TRUE)), "127.0.0.1")
   test_false(daemons(0L))
-  Sys.sleep(1L)
   test_true(daemons(n = 2L, url = value <- "ws://:0", dispatcher = FALSE, remote = remote_config(quote = TRUE)))
   test_true(status()$daemons != value)
   test_false(daemons(0L))
 }
 # mirai_map tests
 connection && {
-  Sys.sleep(1L)
   m <- with(daemons(1, dispatcher = FALSE, .compute = "ml"), {
     if (tryCatch(mirai_map(list(1, "a", 2), sum)[.stop], error = function(e) TRUE) &&
         tryCatch(mirai_map(list(1, "a", 2), sum)[.flat], error = function(e) TRUE))
@@ -204,7 +198,6 @@ connection && {
   test_type("list", m)
   test_equal(length(m), 3L)
   test_true(all(as.logical(lapply(m, is.numeric))))
-  Sys.sleep(1L)
   test_true(daemons(1, dispatcher = FALSE))
   mp <- mirai_map(list(x = "a"), function(...) do(...), do = function(x, y) sprintf("%s%s", x, y), .args = list("b"))
   test_print(mp)
@@ -228,7 +221,6 @@ connection && {
 # parallel cluster tests
 library(parallel)
 connection && {
-  Sys.sleep(1L)
   cluster <- make_cluster(1)
   test_class("miraiCluster", cluster)
   test_class("cluster", cluster)
@@ -267,7 +259,6 @@ connection && {
   test_type("integer", res[[1L]])
   test_error(clusterEvalQ(cluster, elephant()), "Error in elephant(): could not find function \"elephant\"")
   test_null(stop_cluster(cluster))
-  Sys.sleep(1L)
   test_class("miraiCluster", cl <- make_cluster(1))
   test_true(attr(cl, "id") != attr(cluster, "id"))
   clusterSetRNGStream(cl, 123)
@@ -284,10 +275,8 @@ connection && {
   test_identical(parSapply(cl, 1:20, get("+"), 3), as.double(4:23))
   test_null(stopCluster(cl))
   test_error(parLapply(cluster, 1:10, runif), "cluster is no longer active")
-  Sys.sleep(1L)
   test_print(cl <- make_cluster(url = local_url()))
   test_null(stopCluster(cl))
-  Sys.sleep(1L)
   test_print(cl <- make_cluster(n = 1, url = local_url(), remote = remote_config()))
   test_null(stopCluster(cl))
 }
@@ -837,4 +826,3 @@ requireNamespace("secretbase", quietly = TRUE) && requireNamespace("promises", q
   nzchar(mirai:::posit_workbench_headers()[["Cookie"]]) || test_error(mirai:::posit_workbench_data(), "Posit Workbench")
 }
 test_false(daemons(0))
-Sys.sleep(1L)

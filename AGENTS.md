@@ -47,7 +47,7 @@ These are dot-prefixed and inscrutable on first read:
 - `..` — compute profile configs (URLs, sockets, connection state)
 - `.opts` — `mirai_map()` collection options (`.flat`, `.progress`, `.stop`)
 - `._` — error message templates, `hash = TRUE` for fast lookup
-- `.command`, `.urlscheme`, `cli_enabled` — populated in `.onLoad`
+- `.command`, `.runner`, `.urlscheme`, `cli_enabled` — populated in `.onLoad`
 
 `.onLoad` sets the URL scheme by platform: `abstract://` (Linux abstract Unix sockets), `ipc:///tmp/` (macOS/POSIX Unix sockets), `ipc://` (Windows named pipes). Override via `url` argument to `daemons()`.
 
