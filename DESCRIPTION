@@ -31,7 +31,8 @@ Suggests:
     mori,
     otel,
     otelsdk,
-    secretbase
+    secretbase,
+    testthat
 Enhances: 
     parallel,
     promises
@@ -43,5 +44,6 @@ Config/Needs/coverage: rlang
 Config/Needs/website: tidyverse/tidytemplate
 Config/roxygen2/markdown: TRUE
 Config/roxygen2/version: 8.1.1
+Config/testthat/edition: 3
 Config/usethis/last-upkeep: 2026-07-11
 Encoding: UTF-8
