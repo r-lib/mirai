@@ -68,7 +68,7 @@
     Code
       daemons(1, dispatcher = "")
     Condition
-      Error in `if (dispatcher) ...`:
+      Error:
       ! argument is not interpretable as logical
 
 ---
@@ -76,7 +76,7 @@
     Code
       daemons(url = local_url(), dispatcher = NA)
     Condition
-      Error in `if (dispatcher) ...`:
+      Error:
       ! missing value where TRUE/FALSE needed
 
 ---

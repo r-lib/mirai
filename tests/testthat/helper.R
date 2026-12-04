@@ -30,6 +30,10 @@ expect_printable <- function(x) {
   invisible(x)
 }
 
+normalize_if_error <- function(x) {
+  gsub("Error in `if [^`]+`:", "Error:", x)
+}
+
 mock_binding <- function(ns, name, value) {
   original <- ns[[name]]
   unlockBinding(name, ns)

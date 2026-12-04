@@ -31,8 +31,18 @@ test_that("mirai and daemon inputs are validated", {
   expect_snapshot(daemons(url = "URL"), cran = TRUE, error = TRUE)
   expect_snapshot(daemons(-1), cran = TRUE, error = TRUE)
   expect_snapshot(daemons(raw(0L)), cran = TRUE, error = TRUE)
-  expect_snapshot(daemons(1, dispatcher = ""), cran = TRUE, error = TRUE)
-  expect_snapshot(daemons(url = local_url(), dispatcher = NA), cran = TRUE, error = TRUE)
+  expect_snapshot(
+    daemons(1, dispatcher = ""),
+    cran = TRUE,
+    error = TRUE,
+    transform = normalize_if_error
+  )
+  expect_snapshot(
+    daemons(url = local_url(), dispatcher = NA),
+    cran = TRUE,
+    error = TRUE,
+    transform = normalize_if_error
+  )
   expect_snapshot(daemons(url = host_url), cran = TRUE, error = TRUE)
   expect_snapshot(daemon("URL"), cran = TRUE, error = TRUE)
   expect_snapshot(launch_local(1L), cran = TRUE, error = TRUE)
