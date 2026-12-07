@@ -42,10 +42,14 @@ test_that("memory accounting tracks queue occupancy and configured limits", {
   daemons_active <- TRUE
   expect_setup_true(setup)
   m1 <- mirai(Sys.sleep(0.1))
-  while (status()[["memory"]][["used"]] == 0) Sys.sleep(0.05)
+  while (status()[["memory"]][["used"]] == 0) {
+    Sys.sleep(0.05)
+  }
   launch_local(1L)
   expect_null(call_mirai(m1)$data)
-  while (status()[["memory"]][["used"]] > 0) Sys.sleep(0.05)
+  while (status()[["memory"]][["used"]] > 0) {
+    Sys.sleep(0.05)
+  }
   qs <- status()[["memory"]]
   expect_true(qs[["used"]] == 0L)
   expect_true(qs[["peak"]] > 0)
@@ -58,9 +62,13 @@ test_that("memory accounting tracks queue occupancy and configured limits", {
   daemons_active <- TRUE
   expect_setup_true(setup)
   m <- mirai(Sys.sleep(0.1))
-  while (status()[["memory"]][["used"]] == 0) Sys.sleep(0.05)
+  while (status()[["memory"]][["used"]] == 0) {
+    Sys.sleep(0.05)
+  }
   expect_true(stop_mirai(m))
-  while (status()[["memory"]][["used"]] > 0) Sys.sleep(0.05)
+  while (status()[["memory"]][["used"]] > 0) {
+    Sys.sleep(0.05)
+  }
   qs <- status()[["memory"]]
   expect_true(qs[["used"]] == 0L)
   expect_true(qs[["peak"]] > 0)
@@ -119,7 +127,9 @@ test_that("try_mirai submits without blocking and preserves RNG state on rejecti
   big <- runif(2000L)
   m1 <- try_mirai(NULL, .args = list(big = big))
   expect_s3_class(m1, "mirai")
-  while (info()[["awaiting"]] < 1L) Sys.sleep(0.05)
+  while (info()[["awaiting"]] < 1L) {
+    Sys.sleep(0.05)
+  }
   t0 <- Sys.time()
   m_rej <- try_mirai(NULL, .args = list(big = big))
   expect_null(m_rej)
@@ -127,13 +137,19 @@ test_that("try_mirai submits without blocking and preserves RNG state on rejecti
   expect_true(info()[["awaiting"]] >= 1L)
   rejected <- vector("list", 100L)
   t0 <- Sys.time()
-  for (i in seq_len(100L)) rejected[i] <- list(try_mirai(NULL, .args = list(big = big)))
+  for (i in seq_len(100L)) {
+    rejected[i] <- list(try_mirai(NULL, .args = list(big = big)))
+  }
   expect_true(as.numeric(Sys.time() - t0, units = "secs") < 1)
-  for (i in seq_len(100L)) expect_null(rejected[[i]])
+  for (i in seq_len(100L)) {
+    expect_null(rejected[[i]])
+  }
   expect_false(stop_mirai(NULL))
   launch_local(1L)
   expect_null(call_mirai(m1)$data)
-  while (info()[["awaiting"]] > 0L) Sys.sleep(0.05)
+  while (info()[["awaiting"]] > 0L) {
+    Sys.sleep(0.05)
+  }
   m_ok <- try_mirai(1L + 1L)
   expect_s3_class(m_ok, "mirai")
   expect_true(collect_mirai(m_ok) == 2L)
@@ -147,9 +163,13 @@ test_that("try_mirai submits without blocking and preserves RNG state on rejecti
   big <- runif(2000L)
   m1 <- try_mirai(NULL, .args = list(big = big))
   expect_s3_class(m1, "mirai")
-  while (info()[["awaiting"]] < 1L) Sys.sleep(0.05)
+  while (info()[["awaiting"]] < 1L) {
+    Sys.sleep(0.05)
+  }
   stream_before <- nextget("stream")
-  for (i in seq_len(5L)) expect_null(try_mirai(NULL, .args = list(big = big)))
+  for (i in seq_len(5L)) {
+    expect_null(try_mirai(NULL, .args = list(big = big)))
+  }
   expect_identical(nextget("stream"), stream_before)
   launch_local(1L)
   expect_null(call_mirai(m1)$data)

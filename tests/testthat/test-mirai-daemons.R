@@ -2,9 +2,7 @@ test_that("local and ephemeral daemons use the static script launcher", {
   skip_unless_extended_connection()
 
   launch_args <- mirai(commandArgs(FALSE))[]
-  expect_true(any(
-    startsWith(launch_args, "--file=") & endsWith(launch_args, "mirai-child.R")
-  ))
+  expect_true(any(startsWith(launch_args, "--file=") & endsWith(launch_args, "mirai-child.R")))
 })
 
 test_that("mirai tasks and daemon compute profiles work", {
@@ -12,31 +10,45 @@ test_that("mirai tasks and daemon compute profiles work", {
   rng_kind <- RNGkind()
   had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  on.exit({
-    RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
-    if (had_seed) {
-      assign(".Random.seed", seed, envir = globalenv())
-    } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-      rm(".Random.seed", envir = globalenv())
-    }
-  }, add = TRUE)
+  on.exit(
+    {
+      RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
+      if (had_seed) {
+        assign(".Random.seed", seed, envir = globalenv())
+      } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+        rm(".Random.seed", envir = globalenv())
+      }
+    },
+    add = TRUE
+  )
 
   .n <- function() m
-  m <- mirai({
-    Sys.sleep(0.1)
-    q <- m + .n() + 2L
-    q / m
-  }, m = 2L, .args = environment(), .timeout = 2000L)
+  m <- mirai(
+    {
+      Sys.sleep(0.1)
+      q <- m + .n() + 2L
+      q / m
+    },
+    m = 2L,
+    .args = environment(),
+    .timeout = 2000L
+  )
   expect_identical(call_mirai(m), m)
   expect_type(attr(m, "id"), "integer")
-  if (!is_error_value(m$data)) expect_true(m$data == 3L)
+  if (!is_error_value(m$data)) {
+    expect_true(m$data == 3L)
+  }
   `lang obj` <- quote(m + n + 2L)
   args <- c(m = 2L, n = 4L)
   m <- mirai(.expr = `lang obj`, .args = args, .timeout = 2000L)
-  if (!is_error_value(call_mirai(m)$data)) expect_true(m$data == 8L)
+  if (!is_error_value(call_mirai(m)$data)) {
+    expect_true(m$data == 8L)
+  }
   expect_false(stop_mirai(m))
   m <- mirai(mirai::on_daemon(), .timeout = 2000L)
-  if (!is_error_value(m[])) expect_true(m[])
+  if (!is_error_value(m[])) {
+    expect_true(m[])
+  }
 
   d <- daemons(1L, dispatcher = FALSE, asyncdial = FALSE, seed = 1546L)
   on.exit(if (daemons_set()) daemons(0L), add = TRUE)
@@ -45,24 +57,38 @@ test_that("mirai tasks and daemon compute profiles work", {
   expect_true(daemons_set())
   me <- mirai(mirai::mirai(), .timeout = 2000L)[]
   expect_false(is.null(me))
-  if (is_mirai_error(me)) expect_type(me$stack.trace, "list")
-  if (is_mirai_error(me)) expect_true(length(me$stack.trace) >= 2L)
+  if (is_mirai_error(me)) {
+    expect_type(me$stack.trace, "list")
+  }
+  if (is_mirai_error(me)) {
+    expect_true(length(me$stack.trace) >= 2L)
+  }
   if (is_mirai_error(me)) {
     expect_true(all(as.logical(lapply(me$stack.trace, is.language))))
   }
-  if (is_mirai_error(me)) expect_type(me$condition.class, "character")
-  if (is_mirai_error(me)) expect_type(conditionMessage(me), "character")
-  if (is_mirai_error(me)) expect_type(conditionCall(me), "language")
+  if (is_mirai_error(me)) {
+    expect_type(me$condition.class, "character")
+  }
+  if (is_mirai_error(me)) {
+    expect_type(conditionMessage(me), "character")
+  }
+  if (is_mirai_error(me)) {
+    expect_type(conditionCall(me), "language")
+  }
   expect_false(is_mirai_interrupt(me))
   expect_s3_class(me, "errorValue")
   expect_printable(me)
   m <- mirai(mirai::on_daemon(), .timeout = 2000L)
-  if (!is_error_value(m[])) expect_true(m[])
+  if (!is_error_value(m[])) {
+    expect_true(m[])
+  }
   df <- data.frame(a = 1, b = 2, .Random.seed = 0)
   dm <- mirai(as.matrix(df), .args = list(df = df), .timeout = 2000L)
   expect_true(is_mirai(call_mirai(dm)))
   expect_false(unresolved(dm))
-  if (!is_error_value(dm$data)) expect_true(inherits(dm$data, "matrix"))
+  if (!is_error_value(dm$data)) {
+    expect_true(inherits(dm$data, "matrix"))
+  }
   expect_printable(dm)
   m1 <- mirai(Sys.sleep(0.1), .timeout = 200L)
   m2 <- mirai({}, .timeout = 200L)
@@ -85,17 +111,16 @@ test_that("mirai tasks and daemon compute profiles work", {
   expect_printable(mlc)
   expect_snapshot(
     launch_remote(1L, remote = remote_config(command = "echo", args = "invalid")),
-    cran = TRUE, error = TRUE
+    cran = TRUE,
+    error = TRUE
   )
   expect_snapshot(
     launch_remote(
       3L,
-      remote = remote_config(
-        command = "echo",
-        args = list(c("test", "."), c("test", "."))
-      )
+      remote = remote_config(command = "echo", args = list(c("test", "."), c("test", ".")))
     ),
-    cran = TRUE, error = TRUE
+    cran = TRUE,
+    error = TRUE
   )
   expect_false(daemons(0L))
 
@@ -109,9 +134,12 @@ test_that("mirai tasks and daemon compute profiles work", {
     output = TRUE,
     .compute = "new"
   )
-  on.exit({
-    if (daemons_set("new")) daemons(0L, .compute = "new")
-  }, add = TRUE)
+  on.exit(
+    {
+      if (daemons_set("new")) daemons(0L, .compute = "new")
+    },
+    add = TRUE
+  )
   expect_setup_true(new_daemons)
   expect_type(nextget("url", .compute = "new"), "character")
   expect_type(nextstream(.compute = "new"), "integer")
@@ -127,8 +155,12 @@ test_that("mirai tasks and daemon compute profiles work", {
     mp <- mirai(b + 1)
   })
   Sys.sleep(1L)
-  if (!unresolved(mn$data)) expect_true(mn$data == "test1")
-  if (!unresolved(mp$data)) expect_true(mp$data == 3)
+  if (!unresolved(mn$data)) {
+    expect_true(mn$data == "test1")
+  }
+  if (!unresolved(mp$data)) {
+    expect_true(mp$data == 3)
+  }
   expect_type(status(.compute = "new")[["connections"]], "integer")
   expect_snapshot(mirai_map(1:2, "a function", .compute = "new"), cran = TRUE, error = TRUE)
   expect_false(daemons(0L, .compute = "new"))
@@ -139,14 +171,17 @@ test_that("URL-based daemon configurations work", {
   rng_kind <- RNGkind()
   had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  on.exit({
-    RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
-    if (had_seed) {
-      assign(".Random.seed", seed, envir = globalenv())
-    } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-      rm(".Random.seed", envir = globalenv())
-    }
-  }, add = TRUE)
+  on.exit(
+    {
+      RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
+      if (had_seed) {
+        assign(".Random.seed", seed, envir = globalenv())
+      } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+        rm(".Random.seed", envir = globalenv())
+      }
+    },
+    add = TRUE
+  )
 
   d <- daemons(url = value <- local_url(), dispatcher = FALSE)
   on.exit(if (daemons_set()) daemons(0L), add = TRUE)
@@ -165,7 +200,8 @@ test_that("URL-based daemon configurations work", {
   )
   expect_snapshot(
     launch_remote(remote = ssh_config("ssh://127.0.0.1:5456", tunnel = TRUE)),
-    cran = TRUE, error = TRUE
+    cran = TRUE,
+    error = TRUE
   )
   expect_false(daemons(0L))
   d <- daemons(

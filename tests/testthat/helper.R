@@ -20,7 +20,9 @@ skip_unless_extended_connection <- function() {
 
 expect_setup_true <- function(x) {
   expect_true(x)
-  if (!isTRUE(x)) stop("Required test setup failed", call. = FALSE)
+  if (!isTRUE(x)) {
+    stop("Required test setup failed", call. = FALSE)
+  }
   invisible(x)
 }
 

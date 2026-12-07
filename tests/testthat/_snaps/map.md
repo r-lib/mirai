@@ -31,3 +31,4 @@
     Condition
       Error in `everywhere()`:
       ! all `...` arguments must be named, unless supplying an environment
+

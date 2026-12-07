@@ -39,7 +39,7 @@ Never edit `vignettes/v0X-*.Rmd` directly.
 
 ## Formatter
 
-Air, configured in `air.toml`: width 100, 2-space indent, `persistent-line-breaks = false`. **`tests/` is excluded** — don't reformat the test files.
+Air, configured in `air.toml`: width 100, 2-space indent, `persistent-line-breaks = false`.
 
 ## Internal state (package-level envs in `R/mirai-package.R`)
 

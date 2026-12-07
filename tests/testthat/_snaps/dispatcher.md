@@ -13,3 +13,4 @@
     Condition
       Error in `launch_remote()`:
       ! daemons cannot be launched for synchronous compute profiles
+

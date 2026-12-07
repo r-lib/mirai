@@ -13,11 +13,9 @@ test_that("mirai integrates with promises", {
   expect_true(promises::is.promise(p1 <- promises::as.promise(mirai("completed"))))
   expect_true(promises::is.promise(p2 <- promises::`%...>%`(mirai(Sys.sleep(0.1)), identity())))
   expect_true(promises::is.promise(p3 <- promises::as.promise(call_mirai(mirai("completed")))))
-  expect_true(promises::is.promise(promises::then(
-    mirai(stop()),
-    identity,
-    function(x) expect_true(inherits(x, "simpleError"))
-  )))
+  expect_true(promises::is.promise(promises::then(mirai(stop()), identity, function(x) {
+    expect_true(inherits(x, "simpleError"))
+  })))
   nanonext::run_event_loop(1000L)
   expect_true(promises::is.promise(promises::then(
     mirai(Sys.sleep(0.1), .timeout = 10),
@@ -25,11 +23,9 @@ test_that("mirai integrates with promises", {
     function(x) expect_true(inherits(x, "simpleError"))
   )))
   nanonext::run_event_loop(1000L)
-  expect_true(promises::is.promise(promises::then(
-    call_mirai(mirai(stop())),
-    identity,
-    function(x) expect_true(inherits(x, "simpleError"))
-  )))
+  expect_true(promises::is.promise(promises::then(call_mirai(mirai(stop())), identity, function(x) {
+    expect_true(inherits(x, "simpleError"))
+  })))
   nanonext::run_event_loop(1000L)
   expect_true(promises::is.promise(promises::then(
     call_mirai(mirai(Sys.sleep(0.1), .timeout = 10)),

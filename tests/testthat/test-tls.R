@@ -31,10 +31,7 @@ test_that("TLS daemon launching and certificate configuration work", {
   daemons_active <- TRUE
   expect_setup_true(setup)
   expect_type(
-    launch_remote(
-      2L,
-      remote = http_config(url = "http://127.0.0.1:0", data = '{"cmd":"%s"}')
-    ),
+    launch_remote(2L, remote = http_config(url = "http://127.0.0.1:0", data = '{"cmd":"%s"}')),
     "list"
   )
   expect_type(
@@ -60,7 +57,9 @@ test_that("TLS daemon launching and certificate configuration work", {
   expect_type(mm, "list")
   expect_true(sum(collect_mirai(mm, ".flat")) == 0L)
   m <- mirai(b, .timeout = 1000)
-  if (!is_error_value(m[])) expect_true(m[] == 2L)
+  if (!is_error_value(m[])) {
+    expect_true(m[] == 2L)
+  }
   reset <- daemons(0)
   expect_false(reset)
   daemons_active <- !isFALSE(reset)

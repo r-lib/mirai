@@ -1,5 +1,7 @@
 test_that("Posit Workbench fetch requires a server address off Workbench", {
-  if (nzchar(Sys.getenv("RS_SERVER_ADDRESS"))) skip("Running in Posit Workbench")
+  if (nzchar(Sys.getenv("RS_SERVER_ADDRESS"))) {
+    skip("Running in Posit Workbench")
+  }
   expect_snapshot(mirai:::posit_workbench_fetch("api/test"), cran = TRUE, error = TRUE)
 })
 
@@ -54,12 +56,14 @@ test_that("Posit Workbench launch data and browser cookie fallback work", {
     profile = "small"
   ) {
     secretbase::jsonenc(list(
-      result = list(clusters = list(list(
-        name = name,
-        type = "Kubernetes",
-        defaultImage = image,
-        resourceProfiles = list(list(name = profile))
-      )))
+      result = list(
+        clusters = list(list(
+          name = name,
+          type = "Kubernetes",
+          defaultImage = image,
+          resourceProfiles = list(list(name = profile))
+        ))
+      )
     ))
   }
   original_ncurl <- mock_binding(ns, "ncurl", function(url, ...) {
@@ -75,13 +79,9 @@ test_that("Posit Workbench launch data and browser cookie fallback work", {
   expect_true(decoded[["kwparams"]][["job"]][["resourceProfile"]] == "small")
   expect_true(decoded[["kwparams"]][["job"]][["name"]] == "mirai_daemon")
   expect_true(decoded[["kwparams"]][["job"]][["exe"]] == "Rscript")
-  expect_true(
-    decoded[["kwparams"]][["job"]][["container"]][["image"]] == "rstudio/r-base:latest"
-  )
+  expect_true(decoded[["kwparams"]][["job"]][["container"]][["image"]] == "rstudio/r-base:latest")
   result2 <- mirai:::posit_workbench_data(rscript = "/usr/bin/Rscript")
-  expect_true(
-    secretbase::jsondec(result2)[["kwparams"]][["job"]][["exe"]] == "/usr/bin/Rscript"
-  )
+  expect_true(secretbase::jsondec(result2)[["kwparams"]][["job"]][["exe"]] == "/usr/bin/Rscript")
   decoded <- secretbase::jsondec(mirai:::posit_workbench_data(
     job_name = "analysis_42",
     cluster = "k8s-cluster",
@@ -91,20 +91,26 @@ test_that("Posit Workbench launch data and browser cookie fallback work", {
   expect_true(decoded[["kwparams"]][["job"]][["cluster"]] == "k8s-cluster")
   expect_true(decoded[["kwparams"]][["job"]][["resourceProfile"]] == "small")
   expect_snapshot(mirai:::posit_workbench_data(cluster = "no-such"), cran = TRUE, error = TRUE)
-  expect_snapshot(mirai:::posit_workbench_data(resource_profile = "no-such"), cran = TRUE, error = TRUE)
+  expect_snapshot(
+    mirai:::posit_workbench_data(resource_profile = "no-such"),
+    cran = TRUE,
+    error = TRUE
+  )
   decoded <- secretbase::jsondec(mirai:::posit_workbench_data(cpus = 4, memory = 8192))
   expect_null(decoded[["kwparams"]][["job"]][["resourceProfile"]])
   expect_true(decoded[["kwparams"]][["job"]][["resources"]][["cpus"]] == 4)
   expect_true(decoded[["kwparams"]][["job"]][["resources"]][["memory"]] == 8192)
   expect_true(
-    secretbase::jsondec(
-      mirai:::posit_workbench_data(cpus = 2)
-    )[["kwparams"]][["job"]][["resources"]][["memory"]] == 512
+    secretbase::jsondec(mirai:::posit_workbench_data(cpus = 2))[["kwparams"]][["job"]][[
+      "resources"
+    ]][["memory"]] ==
+      512
   )
   expect_true(
-    secretbase::jsondec(
-      mirai:::posit_workbench_data(memory = 2048)
-    )[["kwparams"]][["job"]][["resources"]][["cpus"]] == 1
+    secretbase::jsondec(mirai:::posit_workbench_data(memory = 2048))[["kwparams"]][["job"]][[
+      "resources"
+    ]][["cpus"]] ==
+      1
   )
 
   mock_rs <- new.env(parent = emptyenv())
@@ -122,9 +128,7 @@ test_that("Posit Workbench launch data and browser cookie fallback work", {
 
   dot[["pwb_cookie"]] <- NULL
   Sys.setenv(RS_SESSION_RPC_COOKIE = "env_cookie")
-  expect_true(
-    mirai:::posit_workbench_headers()[["X-RS-Session-Server-RPC-Cookie"]] == "env_cookie"
-  )
+  expect_true(mirai:::posit_workbench_headers()[["X-RS-Session-Server-RPC-Cookie"]] == "env_cookie")
   call_count <- 0L
   ns[["ncurl"]] <- function(url, ...) {
     call_count <<- call_count + 1L

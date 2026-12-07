@@ -146,3 +146,4 @@
       Error in `everywhere()`:
       ! No daemons set.
       Use e.g. `mirai::daemons(6)` to set 6 local daemons.
+

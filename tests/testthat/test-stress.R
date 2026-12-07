@@ -25,7 +25,10 @@ test_that("dispatcher handles two 10,000-task stress loops", {
   expect_true(all(as.logical(lapply(lapply(q, attr, "info"), is.integer))))
 
   for (i in seq_len(10000L)) {
-    q[[i]] <- mirai({Sys.sleep(0.001); rnorm(1)})
+    q[[i]] <- mirai({
+      Sys.sleep(0.001)
+      rnorm(1)
+    })
     attr(q[[i]], "info") <- info()
   }
   expect_true(length(unique(unlist(collect_mirai(q)))) == 10000L)

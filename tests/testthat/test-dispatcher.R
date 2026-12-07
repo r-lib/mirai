@@ -11,10 +11,9 @@ test_that("dispatcher configuration, launching, and synchronous profiles work", 
   expect_false(reset)
   daemons_active <- !isFALSE(reset)
 
-  setup <- with(
-    daemons(url = "tcp://:0", correcttype = c(1, 0), token = TRUE),
-    {8L - 9L + 1L}
-  )
+  setup <- with(daemons(url = "tcp://:0", correcttype = c(1, 0), token = TRUE), {
+    8L - 9L + 1L
+  })
   daemons_active <- TRUE
   expect_setup_true(setup == 0L)
   setup <- daemons(url = local_url(), dispatcher = FALSE)
@@ -68,13 +67,10 @@ test_that("dispatcher configuration, launching, and synchronous profiles work", 
   expect_false(reset)
   daemons_active <- !isFALSE(reset)
   msgs <- character()
-  setup <- withCallingHandlers(
-    daemons(n = 1, dispatcher = FALSE),
-    message = function(m) {
-      msgs <<- c(msgs, conditionMessage(m))
-      invokeRestart("muffleMessage")
-    }
-  )
+  setup <- withCallingHandlers(daemons(n = 1, dispatcher = FALSE), message = function(m) {
+    msgs <<- c(msgs, conditionMessage(m))
+    invokeRestart("muffleMessage")
+  })
   daemons_active <- TRUE
   expect_setup_true(setup)
   expect_true(any(grepl("initial sync", msgs)))
@@ -104,14 +100,17 @@ test_that("dispatcher configuration, launching, and synchronous profiles work", 
   expect_true(grepl("CERTIFICATE", launch_remote(), fixed = TRUE))
   q <- quote(list2env(list(b = 2), envir = globalenv()))
   m <- mirai("Seattle", .timeout = 1000)
-  if (!is_error_value(m[])) expect_true(m[] == "Seattle")
+  if (!is_error_value(m[])) {
+    expect_true(m[] == "Seattle")
+  }
   od <- mirai(getOption("digits"), .timeout = 1000)[]
   if (!is_error_value(od)) {
     expect_true(
       mirai({
         options(digits = getOption("digits") + 1L)
         getOption("digits")
-      })[] == od + 1L
+      })[] ==
+        od + 1L
     )
     expect_true(mirai(getOption("digits"))[] == od)
   }
@@ -165,11 +164,7 @@ test_that("mirai_map reports progress through cli", {
   expect_setup_true(setup)
   bar <- cli::cli_progress_bar(total = 6L)
   bar_active <- TRUE
-  on.exit(
-    if (bar_active) cli::cli_progress_done(id = bar),
-    add = TRUE,
-    after = FALSE
-  )
+  on.exit(if (bar_active) cli::cli_progress_done(id = bar), add = TRUE, after = FALSE)
   expect_type(
     res <- collect_mirai(
       mirai_map(c(1, 1), rnorm),

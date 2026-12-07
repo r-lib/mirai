@@ -4,14 +4,17 @@ test_that("seeded daemons reproduce RNG results across compute profiles", {
   previous_rng_kind <- RNGkind()
   had_random_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   previous_random_seed <- globalenv()[[".Random.seed"]]
-  on.exit({
-    do.call(RNGkind, as.list(previous_rng_kind))
-    if (had_random_seed) {
-      assign(".Random.seed", previous_random_seed, envir = globalenv())
-    } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-      rm(".Random.seed", envir = globalenv())
-    }
-  }, add = TRUE)
+  on.exit(
+    {
+      do.call(RNGkind, as.list(previous_rng_kind))
+      if (had_random_seed) {
+        assign(".Random.seed", previous_random_seed, envir = globalenv())
+      } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+        rm(".Random.seed", envir = globalenv())
+      }
+    },
+    add = TRUE
+  )
 
   setup <- daemons(2, seed = 1234L)
   default_daemons_active <- TRUE
@@ -49,20 +52,25 @@ test_that("dispatcher uses independent L'Ecuyer-CMRG streams", {
   previous_rng_kind <- RNGkind()
   had_random_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   previous_random_seed <- globalenv()[[".Random.seed"]]
-  on.exit({
-    do.call(RNGkind, as.list(previous_rng_kind))
-    if (had_random_seed) {
-      assign(".Random.seed", previous_random_seed, envir = globalenv())
-    } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-      rm(".Random.seed", envir = globalenv())
-    }
-  }, add = TRUE)
+  on.exit(
+    {
+      do.call(RNGkind, as.list(previous_rng_kind))
+      if (had_random_seed) {
+        assign(".Random.seed", previous_random_seed, envir = globalenv())
+      } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+        rm(".Random.seed", envir = globalenv())
+      }
+    },
+    add = TRUE
+  )
 
   RNGkind("L'Ecuyer-CMRG")
   set.seed(1546L)
   ref <- vector("list", 5L)
   ref[[1L]] <- globalenv()[[".Random.seed"]]
-  for (i in 2:5) ref[[i]] <- parallel::nextRNGStream(ref[[i - 1L]])
+  for (i in 2:5) {
+    ref[[i]] <- parallel::nextRNGStream(ref[[i - 1L]])
+  }
   `[[<-`(globalenv(), ".Random.seed", previous_random_seed)
   if (is.null(previous_random_seed)) {
     rm(".Random.seed", envir = globalenv())
@@ -74,7 +82,9 @@ test_that("dispatcher uses independent L'Ecuyer-CMRG streams", {
   expect_setup_true(setup)
 
   ds <- everywhere(globalenv()[[".Random.seed"]])[]
-  for (i in seq_len(4L)) expect_identical(ds[[i]][2:7], ref[[i + 1L]][2:7])
+  for (i in seq_len(4L)) {
+    expect_identical(ds[[i]][2:7], ref[[i + 1L]][2:7])
+  }
   expect_false(reset <- daemons(0))
   daemons_active <- !isFALSE(reset)
 })

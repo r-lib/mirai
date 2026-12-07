@@ -13,15 +13,20 @@ test_that("mirai and daemon inputs are validated", {
   rng_kind <- RNGkind()
   had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  on.exit({
-    if (daemons_set()) daemons(0L)
-    RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
-    if (had_seed) {
-      assign(".Random.seed", seed, envir = globalenv())
-    } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-      rm(".Random.seed", envir = globalenv())
-    }
-  }, add = TRUE)
+  on.exit(
+    {
+      if (daemons_set()) {
+        daemons(0L)
+      }
+      RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
+      if (had_seed) {
+        assign(".Random.seed", seed, envir = globalenv())
+      } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+        rm(".Random.seed", envir = globalenv())
+      }
+    },
+    add = TRUE
+  )
 
   expect_snapshot(mirai(), cran = TRUE, error = TRUE)
   expect_snapshot(mirai(a, 1), cran = TRUE, error = TRUE)
@@ -55,10 +60,7 @@ test_that("daemon errors are independent of cli availability", {
   ns <- getNamespace("mirai")
   if (mirai:::cli_enabled) {
     original_cli_enabled <- mock_binding(ns, "cli_enabled", FALSE)
-    on.exit(
-      restore_binding(ns, "cli_enabled", original_cli_enabled),
-      add = TRUE
-    )
+    on.exit(restore_binding(ns, "cli_enabled", original_cli_enabled), add = TRUE)
   }
 
   expect_snapshot(mirai:::stop_d(NULL), cran = TRUE, error = TRUE)
@@ -74,9 +76,7 @@ test_that("URL and remote configurations are constructed", {
   expect_true(grepl("5555", local_url(tcp = TRUE, port = 5555), fixed = TRUE))
   expect_type(ssh_config("ssh://remotehost"), "list")
   expect_type(ssh_config("ssh://remotehost", tunnel = TRUE), "list")
-  expect_true(
-    ssh_config("ssh://user@remotehost")$args[[1L]][2L] == "user@remotehost"
-  )
+  expect_true(ssh_config("ssh://user@remotehost")$args[[1L]][2L] == "user@remotehost")
   expect_true(ssh_config("ssh://remotehost")$args[[1L]][2L] == "remotehost")
   expect_type(cluster_config(), "list")
   cfg <- http_config(
@@ -103,10 +103,7 @@ test_that("conditions and developer interfaces retain their contracts", {
   r <- mirai:::mk_mirai_interrupt()
   expect_true(is_mirai_interrupt(r))
   expect_printable(r)
-  r <- `class<-`(
-    "Error in: testing\n",
-    c("miraiError", "errorValue", "try-error")
-  )
+  r <- `class<-`("Error in: testing\n", c("miraiError", "errorValue", "try-error"))
   expect_true(is_mirai_error(r))
   expect_printable(r)
   expect_false(on_daemon())
