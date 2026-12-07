@@ -1,4 +1,4 @@
-# mirai tasks and daemon compute profiles work
+# local daemon errors and task racing work
 
     Code
       launch_remote(1L, remote = remote_config(command = "echo", args = "invalid"))
@@ -15,7 +15,7 @@
       Error in `launch_remote()`:
       ! `n` must equal the length of `args`, or either must be 1
 
----
+# daemon compute profiles work
 
     Code
       mirai_map(1:2, "a function", .compute = "new")

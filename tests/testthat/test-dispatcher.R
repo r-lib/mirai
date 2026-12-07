@@ -19,9 +19,9 @@ test_that("dispatcher configuration, launching, and synchronous profiles work", 
   setup <- daemons(url = local_url(), dispatcher = FALSE)
   daemons_active <- TRUE
   expect_setup_true(setup)
-  expect_true(launch_local() == 1L)
+  expect_equal(launch_local(), 1L)
   m <- mirai(TRUE, .timeout = 1000)
-  expect_true(race_mirai(list(m)) == 1L)
+  expect_equal(race_mirai(list(m)), 1L)
   expect_false(unresolved(m))
   reset <- daemons(0L)
   expect_false(reset)
@@ -47,18 +47,18 @@ test_that("dispatcher configuration, launching, and synchronous profiles work", 
   daemons_active <- TRUE
   expect_setup_true(setup)
   expect_type(nextget("dispatcher"), "externalptr")
-  expect_true(length(nextget("url")) == 1L)
+  expect_length(nextget("url"), 1L)
   status <- status()
   expect_type(status, "list")
-  expect_true(status[["connections"]] == 0L)
+  expect_equal(status[["connections"]], 0L)
   expect_type(status[["mirai"]], "integer")
-  expect_true(status[["mirai"]][["awaiting"]] == 0L)
-  expect_true(status[["mirai"]][["executing"]] == 0L)
-  expect_true(status[["mirai"]][["completed"]] == 0L)
+  expect_equal(status[["mirai"]][["awaiting"]], 0L)
+  expect_equal(status[["mirai"]][["executing"]], 0L)
+  expect_equal(status[["mirai"]][["completed"]], 0L)
   setup <- daemons(2, correcttype = NA)
   daemons_active <- TRUE
   expect_setup_true(setup)
-  expect_true(status()[["connections"]] == 2L)
+  expect_equal(status()[["connections"]], 2L)
   expect_type(res <- mirai_map(c(1, 1), rnorm)[.progress], "list")
   expect_type(res[[1L]], "double")
   expect_type(res[[2L]], "double")
@@ -95,24 +95,24 @@ test_that("dispatcher configuration, launching, and synchronous profiles work", 
     ),
     "character"
   )
-  expect_true(launch_local() == 1L)
+  expect_equal(launch_local(), 1L)
   everywhere({})
   expect_true(grepl("CERTIFICATE", launch_remote(), fixed = TRUE))
   q <- quote(list2env(list(b = 2), envir = globalenv()))
   m <- mirai("Seattle", .timeout = 1000)
   if (!is_error_value(m[])) {
-    expect_true(m[] == "Seattle")
+    expect_equal(m[], "Seattle")
   }
   od <- mirai(getOption("digits"), .timeout = 1000)[]
   if (!is_error_value(od)) {
-    expect_true(
+    expect_identical(
       mirai({
         options(digits = getOption("digits") + 1L)
         getOption("digits")
-      })[] ==
-        od + 1L
+      })[],
+      od + 1L
     )
-    expect_true(mirai(getOption("digits"))[] == od)
+    expect_identical(mirai(getOption("digits"))[], od)
   }
   expect_s3_class(mirai(q(), .timeout = 1000)[], "errorValue")
 
@@ -123,7 +123,7 @@ test_that("dispatcher configuration, launching, and synchronous profiles work", 
   expect_setup_true(setup)
   with_daemons("seq", {
     everywhere({}, foo = "bar")
-    expect_true(mirai(foo)[] == "bar")
+    expect_equal(mirai(foo)[], "bar")
     expect_snapshot(launch_local(), error = TRUE)
     expect_snapshot(launch_remote(), error = TRUE)
     task <- mirai(substitute())
@@ -172,9 +172,9 @@ test_that("mirai_map reports progress through cli", {
     ),
     "list"
   )
-  expect_true(getFromNamespace("clienv", "cli")[["progress"]][[bar]][["current"]] == 4)
+  expect_equal(unname(getFromNamespace("clienv", "cli")[["progress"]][[bar]][["current"]]), 4)
   expect_type(collect_mirai(mirai_map(c(1, 1), rnorm), ".progress"), "list")
-  expect_true(getFromNamespace("clienv", "cli")[["progress"]][[bar]][["current"]] == 4)
+  expect_equal(unname(getFromNamespace("clienv", "cli")[["progress"]][[bar]][["current"]]), 4)
   expect_type(
     collect_mirai(
       mirai_map(c(1, 1), rnorm),

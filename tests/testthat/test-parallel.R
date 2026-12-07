@@ -4,20 +4,7 @@ test_that("mirai clusters support parallel operations and RNG streams", {
   skip_unless_connection()
   previous_default <- tryCatch(getDefaultCluster(), error = function(e) NULL)
   on.exit(setDefaultCluster(previous_default), add = TRUE)
-  rng_kind <- RNGkind()
-  had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
-  seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  on.exit(
-    {
-      RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
-      if (had_seed) {
-        assign(".Random.seed", seed, envir = globalenv())
-      } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-        rm(".Random.seed", envir = globalenv())
-      }
-    },
-    add = TRUE
-  )
+  local_rng_state()
 
   cluster <- make_cluster(1)
   on.exit(
@@ -28,7 +15,7 @@ test_that("mirai clusters support parallel operations and RNG streams", {
   )
   expect_s3_class(cluster, "miraiCluster")
   expect_s3_class(cluster, "cluster")
-  expect_true(length(cluster) == 1L)
+  expect_length(cluster, 1L)
   expect_s3_class(cluster[[1]], "miraiNode")
   expect_printable(cluster[[1]])
   expect_type(cluster[1], "list")
@@ -41,18 +28,18 @@ test_that("mirai clusters support parallel operations and RNG streams", {
   setDefaultCluster(cluster)
   res <- parLapply(X = 1:10, fun = rnorm)
   expect_type(res, "list")
-  expect_true(length(res) == 10L)
+  expect_length(res, 10L)
   expect_type(res[[1L]], "double")
-  expect_true(length(res[[1L]]) == 1L)
+  expect_length(res[[1L]], 1L)
   expect_type(res[[10L]], "double")
-  expect_true(length(res[[10L]]) == 10L)
+  expect_length(res[[10L]], 10L)
   res <- parLapplyLB(X = 1:10, fun = rnorm)
   expect_type(res, "list")
-  expect_true(length(res) == 10L)
+  expect_length(res, 10L)
   expect_type(res[[1L]], "double")
-  expect_true(length(res[[1L]]) == 1L)
+  expect_length(res[[1L]], 1L)
   expect_type(res[[10L]], "double")
-  expect_true(length(res[[10L]]) == 10L)
+  expect_length(res[[10L]], 10L)
   expect_identical(parSapply(NULL, 1:4, factorial), c(1, 2, 6, 24))
   expect_identical(parSapplyLB(NULL, 1:8, factorial), c(1, 2, 6, 24, 120, 720, 5040, 40320))
   df <- data.frame(a = c(1, 2, 3), b = c(6, 7, 8))
@@ -113,20 +100,7 @@ test_that("mirai clusters support parallel operations and RNG streams", {
 
 test_that("load balancing handles more tasks than nodes", {
   skip_unless_extended_connection()
-  rng_kind <- RNGkind()
-  had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
-  seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  on.exit(
-    {
-      RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
-      if (had_seed) {
-        assign(".Random.seed", seed, envir = globalenv())
-      } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-        rm(".Random.seed", envir = globalenv())
-      }
-    },
-    add = TRUE
-  )
+  local_rng_state()
 
   cl <- make_cluster(2)
   on.exit(if (daemons_set(attr(cl, "id"))) stopCluster(cl), add = TRUE)

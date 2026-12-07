@@ -1,4 +1,4 @@
-test_that("memory accounting tracks queue occupancy and configured limits", {
+test_that("memory accounting reports configured limits", {
   skip_unless_extended_connection()
   local_rng_state()
   daemons(0L)
@@ -19,9 +19,9 @@ test_that("memory accounting tracks queue occupancy and configured limits", {
   expect_setup_true(setup)
   qs <- status()[["memory"]]
   expect_type(qs, "double")
-  expect_true(length(qs) == 3L)
-  expect_true(qs[["used"]] == 0L)
-  expect_true(qs[["peak"]] == 0L)
+  expect_length(qs, 3L)
+  expect_equal(qs[["used"]], 0L)
+  expect_equal(qs[["peak"]], 0L)
   expect_identical(qs[["capacity"]], NA_real_)
   reset <- daemons(0L)
   expect_false(reset)
@@ -31,12 +31,20 @@ test_that("memory accounting tracks queue occupancy and configured limits", {
     setup <- daemons(1, memory = mem)
     daemons_active <- TRUE
     expect_setup_true(setup)
-    expect_true(collect_mirai(mirai(1L + 1L)) == 2L)
+    expect_equal(collect_mirai(mirai(1L + 1L)), 2L)
     expect_identical(status()[["memory"]][["capacity"]], NA_real_)
     reset <- daemons(0L)
     expect_false(reset)
     daemons_active <- !isFALSE(reset)
   }
+})
+
+test_that("memory accounting tracks queue occupancy", {
+  skip_unless_extended_connection()
+  local_rng_state()
+  daemons(0L)
+  daemons_active <- FALSE
+  on.exit(if (daemons_active) daemons(0L), add = TRUE)
 
   setup <- daemons(url = local_url(), memory = 1)
   daemons_active <- TRUE
@@ -51,9 +59,9 @@ test_that("memory accounting tracks queue occupancy and configured limits", {
     Sys.sleep(0.05)
   }
   qs <- status()[["memory"]]
-  expect_true(qs[["used"]] == 0L)
+  expect_equal(qs[["used"]], 0L)
   expect_true(qs[["peak"]] > 0)
-  expect_true(qs[["capacity"]] == 1)
+  expect_equal(qs[["capacity"]], 1)
   reset <- daemons(0L)
   expect_false(reset)
   daemons_active <- !isFALSE(reset)
@@ -70,7 +78,7 @@ test_that("memory accounting tracks queue occupancy and configured limits", {
     Sys.sleep(0.05)
   }
   qs <- status()[["memory"]]
-  expect_true(qs[["used"]] == 0L)
+  expect_equal(qs[["used"]], 0L)
   expect_true(qs[["peak"]] > 0)
   reset <- daemons(0L)
   expect_false(reset)
@@ -79,15 +87,16 @@ test_that("memory accounting tracks queue occupancy and configured limits", {
   setup <- daemons(1, memory = 1)
   daemons_active <- TRUE
   expect_setup_true(setup)
-  expect_true(all(mirai_map(1:4, function(x) x + 1L)[.flat] == 2:5))
+  expect_identical(mirai_map(1:4, function(x) x + 1L)[.flat], 2:5)
   reset <- daemons(0L)
   expect_false(reset)
   daemons_active <- !isFALSE(reset)
 })
 
-test_that("try_mirai submits without blocking and preserves RNG state on rejection", {
+test_that("try_mirai submits with and without dispatcher", {
   skip_unless_extended_connection()
   local_rng_state()
+  daemons(0L)
   daemons_active <- FALSE
   on.exit(if (daemons_active) daemons(0L), add = TRUE)
 
@@ -96,7 +105,7 @@ test_that("try_mirai submits without blocking and preserves RNG state on rejecti
   expect_setup_true(setup)
   m_nd <- try_mirai(1L + 1L)
   expect_s3_class(m_nd, "mirai")
-  expect_true(collect_mirai(m_nd) == 2L)
+  expect_equal(collect_mirai(m_nd), 2L)
   reset <- daemons(0L)
   expect_false(reset)
   daemons_active <- !isFALSE(reset)
@@ -106,20 +115,28 @@ test_that("try_mirai submits without blocking and preserves RNG state on rejecti
   expect_setup_true(setup)
   m_unb <- try_mirai(2L + 2L)
   expect_s3_class(m_unb, "mirai")
-  expect_true(collect_mirai(m_unb) == 4L)
+  expect_equal(collect_mirai(m_unb), 4L)
   m_a <- mirai(3L + 4L)
   m_b <- try_mirai(5L + 6L)
   expect_s3_class(m_a, "mirai")
   expect_s3_class(m_b, "mirai")
-  expect_true(collect_mirai(m_a) == 7L)
-  expect_true(collect_mirai(m_b) == 11L)
+  expect_equal(collect_mirai(m_a), 7L)
+  expect_equal(collect_mirai(m_b), 11L)
   qexpr <- quote(7L * 8L)
   m_sym <- try_mirai(qexpr)
   expect_s3_class(m_sym, "mirai")
-  expect_true(collect_mirai(m_sym) == 56L)
+  expect_equal(collect_mirai(m_sym), 56L)
   reset <- daemons(0L)
   expect_false(reset)
   daemons_active <- !isFALSE(reset)
+})
+
+test_that("try_mirai rejects without blocking and preserves RNG state", {
+  skip_unless_extended_connection()
+  local_rng_state()
+  daemons(0L)
+  daemons_active <- FALSE
+  on.exit(if (daemons_active) daemons(0L), add = TRUE)
 
   setup <- daemons(url = local_url(), memory = 0.01)
   daemons_active <- TRUE
@@ -152,7 +169,7 @@ test_that("try_mirai submits without blocking and preserves RNG state on rejecti
   }
   m_ok <- try_mirai(1L + 1L)
   expect_s3_class(m_ok, "mirai")
-  expect_true(collect_mirai(m_ok) == 2L)
+  expect_equal(collect_mirai(m_ok), 2L)
   reset <- daemons(0L)
   expect_false(reset)
   daemons_active <- !isFALSE(reset)

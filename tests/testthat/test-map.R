@@ -1,19 +1,6 @@
 test_that("mirai_map collects results and propagates errors", {
   skip_unless_connection()
-  rng_kind <- RNGkind()
-  had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
-  seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  on.exit(
-    {
-      RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
-      if (had_seed) {
-        assign(".Random.seed", seed, envir = globalenv())
-      } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-        rm(".Random.seed", envir = globalenv())
-      }
-    },
-    add = TRUE
-  )
+  local_rng_state()
 
   m <- with(daemons(1, dispatcher = FALSE, .compute = "ml"), {
     if (
@@ -25,7 +12,7 @@ test_that("mirai_map collects results and propagates errors", {
   })
   expect_false(is_mirai_map(m))
   expect_type(m, "list")
-  expect_true(length(m) == 3L)
+  expect_length(m, 3L)
   expect_true(all(as.logical(lapply(m, is.numeric))))
 
   d <- daemons(1, dispatcher = FALSE)
@@ -38,19 +25,19 @@ test_that("mirai_map collects results and propagates errors", {
     .args = list("b")
   )
   expect_printable(mp)
-  expect_identical(collect_mirai(mp, list(.flat = TRUE))[["x"]], "ab")
-  expect_identical(call_mirai(mp)[["x"]][["data"]], "ab")
+  expect_equal(collect_mirai(mp, list(.flat = TRUE))[["x"]], "ab")
+  expect_equal(call_mirai(mp)[["x"]][["data"]], "ab")
   mres <- mirai_map(data.frame(1:3, 3:1), sum, .args = list(3L))[.flat]
-  expect_true(all(mres == 7L))
+  expect_identical(mres, rep(7L, 3L))
   expect_null(names(mres))
-  expect_true(all(mirai_map(list(c(a = 1, b = 1, c = 1), 3), sum)[.flat] == 3))
+  expect_identical(mirai_map(list(c(a = 1, b = 1, c = 1), 3), sum)[.flat], c(3, 3))
   expect_snapshot(mirai_map(list("a"), function(x) x + 1L)[.flat], cran = TRUE, error = TRUE)
   expect_type(mirai_map(list(quote(1 + 2)), identity)[][[1]], "language")
   expect_s3_class(mirai_map(data.frame(x = as.Date("2020-01-01")), identity)[][[1]], "Date")
   expect_true(is_mirai_error(mirai_map(1:2, function(x) daemons(1))[][[1]]))
   expect_snapshot(mirai_map(1:2, identity, 1), cran = TRUE, error = TRUE)
   expect_identical(mirai_map(list(1, NULL), is.null)[], list(FALSE, TRUE))
-  expect_true(all(mirai_map(1:2, function(x) x + y, as.environment(list(y = 10)))[.flat] == 11:12))
+  expect_equal(mirai_map(1:2, function(x) x + y, as.environment(list(y = 10)))[.flat], 11:12)
   expect_snapshot(everywhere(), cran = TRUE, error = TRUE)
   expect_snapshot(everywhere({}, 1), cran = TRUE, error = TRUE)
   expect_false(daemons(0L))

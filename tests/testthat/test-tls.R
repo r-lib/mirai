@@ -11,7 +11,7 @@ test_that("TLS launch commands work on Unix", {
   expect_type(
     launch_remote(
       remote = cluster_config(
-        command = "/bin/sh",
+        command = "true",
         options = "#SBATCH",
         rscript = file.path(R.home("bin"), "Rscript")
       )
@@ -47,7 +47,7 @@ test_that("TLS daemon launching and certificate configuration work", {
     ),
     "list"
   )
-  expect_true(launch_local(1L) == 1L)
+  expect_equal(launch_local(1L), 1L)
   everywhere({})
   q <- quote({
     list2env(list(b = 2), envir = globalenv())
@@ -55,10 +55,10 @@ test_that("TLS daemon launching and certificate configuration work", {
   })
   mm <- everywhere(q)
   expect_type(mm, "list")
-  expect_true(sum(collect_mirai(mm, ".flat")) == 0L)
+  expect_equal(sum(collect_mirai(mm, ".flat")), 0L)
   m <- mirai(b, .timeout = 1000)
   if (!is_error_value(m[])) {
-    expect_true(m[] == 2L)
+    expect_equal(m[], 2L)
   }
   reset <- daemons(0)
   expect_false(reset)

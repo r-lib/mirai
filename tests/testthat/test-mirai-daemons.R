@@ -5,22 +5,11 @@ test_that("local and ephemeral daemons use the static script launcher", {
   expect_true(any(startsWith(launch_args, "--file=") & endsWith(launch_args, "mirai-child.R")))
 })
 
-test_that("mirai tasks and daemon compute profiles work", {
+test_that("host mirai task evaluation works", {
   skip_unless_connection()
-  rng_kind <- RNGkind()
-  had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
-  seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  on.exit(
-    {
-      RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
-      if (had_seed) {
-        assign(".Random.seed", seed, envir = globalenv())
-      } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-        rm(".Random.seed", envir = globalenv())
-      }
-    },
-    add = TRUE
-  )
+  local_rng_state()
+  daemons(0L)
+  on.exit(if (daemons_set()) daemons(0L), add = TRUE)
 
   .n <- function() m
   m <- mirai(
@@ -36,20 +25,25 @@ test_that("mirai tasks and daemon compute profiles work", {
   expect_identical(call_mirai(m), m)
   expect_type(attr(m, "id"), "integer")
   if (!is_error_value(m$data)) {
-    expect_true(m$data == 3L)
+    expect_equal(m$data, 3L)
   }
   `lang obj` <- quote(m + n + 2L)
   args <- c(m = 2L, n = 4L)
   m <- mirai(.expr = `lang obj`, .args = args, .timeout = 2000L)
   if (!is_error_value(call_mirai(m)$data)) {
-    expect_true(m$data == 8L)
+    expect_equal(m$data, 8L)
   }
   expect_false(stop_mirai(m))
   m <- mirai(mirai::on_daemon(), .timeout = 2000L)
   if (!is_error_value(m[])) {
     expect_true(m[])
   }
+})
 
+test_that("local daemon errors and task racing work", {
+  skip_unless_connection()
+  local_rng_state()
+  daemons(0L)
   d <- daemons(1L, dispatcher = FALSE, asyncdial = FALSE, seed = 1546L)
   on.exit(if (daemons_set()) daemons(0L), add = TRUE)
   expect_setup_true(d)
@@ -93,7 +87,7 @@ test_that("mirai tasks and daemon compute profiles work", {
   m1 <- mirai(Sys.sleep(0.1), .timeout = 200L)
   m2 <- mirai({}, .timeout = 200L)
   m3 <- mirai(Sys.sleep(0.1), .timeout = 200L)
-  expect_true(race_mirai(list()) == 0L)
+  expect_equal(race_mirai(list()), 0L)
   ml <- list(m1, m2, m3)
   while (length(ml)) {
     idx <- race_mirai(ml)
@@ -123,6 +117,13 @@ test_that("mirai tasks and daemon compute profiles work", {
     error = TRUE
   )
   expect_false(daemons(0L))
+})
+
+test_that("daemon compute profiles work", {
+  skip_unless_connection()
+  local_rng_state()
+  daemons(0L)
+  on.exit(if (daemons_set()) daemons(0L), add = TRUE)
 
   new_daemons <- daemons(
     1L,
@@ -148,18 +149,19 @@ test_that("mirai tasks and daemon compute profiles work", {
     local_daemons(.compute)
     check
   }
+  df <- data.frame(a = 1, b = 2, .Random.seed = 0)
   run_checks_on("new", expect_type(everywhere({}, as.environment(df)), "list"))
-  expect_true(status()$connections == 0L)
+  expect_equal(status()$connections, 0L)
   with_daemons("new", {
     mn <- mirai("test1")
     mp <- mirai(b + 1)
   })
   Sys.sleep(1L)
   if (!unresolved(mn$data)) {
-    expect_true(mn$data == "test1")
+    expect_equal(mn$data, "test1")
   }
   if (!unresolved(mp$data)) {
-    expect_true(mp$data == 3)
+    expect_equal(mp$data, 3)
   }
   expect_type(status(.compute = "new")[["connections"]], "integer")
   expect_snapshot(mirai_map(1:2, "a function", .compute = "new"), cran = TRUE, error = TRUE)
@@ -168,20 +170,7 @@ test_that("mirai tasks and daemon compute profiles work", {
 
 test_that("URL-based daemon configurations work", {
   skip_unless_connection()
-  rng_kind <- RNGkind()
-  had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
-  seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  on.exit(
-    {
-      RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
-      if (had_seed) {
-        assign(".Random.seed", seed, envir = globalenv())
-      } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-        rm(".Random.seed", envir = globalenv())
-      }
-    },
-    add = TRUE
-  )
+  local_rng_state()
 
   d <- daemons(url = value <- local_url(), dispatcher = FALSE)
   on.exit(if (daemons_set()) daemons(0L), add = TRUE)
