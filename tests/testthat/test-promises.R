@@ -34,12 +34,12 @@ test_that("mirai integrates with promises", {
   )))
   nanonext::run_event_loop(1000L)
 
-  expect_true(mirai_map(0:1, function(x) x, .promise = identity)[][[1L]] == 0L)
+  expect_equal(mirai_map(0:1, function(x) x, .promise = identity)[][[1L]], 0L)
   mat <- matrix(1:4, nrow = 2L)
   dimnames(mat) <- list(c("a", "b"), c("y", "x"))
   expect_true(is_mirai_map(mp <- mirai_map(mat, function(x, y) x - y, .promise = list(identity))))
   expect_true(promises::is.promise(promises::as.promise(mp)))
-  expect_true(all(mp[.flat, .stop] == 2L))
+  expect_equal(unname(mp[.flat, .stop]), rep(2L, 2L))
   expect_identical(names(mp[]), c("a", "b"))
   expect_s3_class(
     mirai_map(1, function(x) stop(x), .promise = list(identity, identity))[][[1L]],

@@ -4,29 +4,15 @@ test_that("core daemon status starts empty", {
 
   expect_null(info())
   expect_type(status(), "list")
-  expect_true(status()[["connections"]] == 0L)
-  expect_true(status()[["daemons"]] == 0L)
+  expect_equal(status()[["connections"]], 0L)
+  expect_equal(status()[["daemons"]], 0L)
   expect_false(daemons(0L))
 })
 
 test_that("mirai and daemon inputs are validated", {
-  rng_kind <- RNGkind()
-  had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
-  seed <- if (had_seed) get(".Random.seed", envir = globalenv(), inherits = FALSE)
-  on.exit(
-    {
-      if (daemons_set()) {
-        daemons(0L)
-      }
-      RNGkind(rng_kind[[1L]], rng_kind[[2L]], rng_kind[[3L]])
-      if (had_seed) {
-        assign(".Random.seed", seed, envir = globalenv())
-      } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
-        rm(".Random.seed", envir = globalenv())
-      }
-    },
-    add = TRUE
-  )
+  daemons(0L)
+  local_rng_state()
+  on.exit(if (daemons_set()) daemons(0L), add = TRUE)
 
   expect_snapshot(mirai(), cran = TRUE, error = TRUE)
   expect_snapshot(mirai(a, 1), cran = TRUE, error = TRUE)
@@ -72,12 +58,12 @@ test_that("URL and remote configurations are constructed", {
   expect_type(names(host_url()), "character")
   expect_true(all(startsWith(host_url(tls = TRUE), "tls")))
   expect_true(all(grepl("5555", host_url(port = 5555), fixed = TRUE)))
-  expect_identical(local_url(tcp = TRUE), "tcp://127.0.0.1:0")
+  expect_equal(local_url(tcp = TRUE), "tcp://127.0.0.1:0")
   expect_true(grepl("5555", local_url(tcp = TRUE, port = 5555), fixed = TRUE))
   expect_type(ssh_config("ssh://remotehost"), "list")
   expect_type(ssh_config("ssh://remotehost", tunnel = TRUE), "list")
-  expect_true(ssh_config("ssh://user@remotehost")$args[[1L]][2L] == "user@remotehost")
-  expect_true(ssh_config("ssh://remotehost")$args[[1L]][2L] == "remotehost")
+  expect_equal(ssh_config("ssh://user@remotehost")$args[[1L]][2L], "user@remotehost")
+  expect_equal(ssh_config("ssh://remotehost")$args[[1L]][2L], "remotehost")
   expect_type(cluster_config(), "list")
   cfg <- http_config(
     url = "https://example.com",
@@ -86,10 +72,10 @@ test_that("URL and remote configurations are constructed", {
     data = '{"cmd":"%s"}'
   )
   expect_type(cfg, "list")
-  expect_true(cfg$type == "http")
-  expect_true(cfg$url == "https://example.com")
-  expect_true(cfg$cookie == "abc")
-  expect_true(cfg$data == '{"cmd":"%s"}')
+  expect_equal(cfg$type, "http")
+  expect_equal(cfg$url, "https://example.com")
+  expect_equal(cfg$cookie, "abc")
+  expect_equal(cfg$data, '{"cmd":"%s"}')
   expect_identical(cfg$headers, c(`X-API-Key` = "k"))
   expect_identical(cfg$dots, list())
   expect_type(http_config()$headers, "closure")
@@ -107,7 +93,7 @@ test_that("conditions and developer interfaces retain their contracts", {
   expect_true(is_mirai_error(r))
   expect_printable(r)
   expect_false(on_daemon())
-  expect_true(mirai:::.DollarNames.miraiError(r, "c") == "class")
+  expect_equal(mirai:::.DollarNames.miraiError(r, "c"), "class")
   expect_true(mirai:::is.promising.mirai())
   expect_true(mirai:::is.promising.mirai_map())
   expect_snapshot(everywhere({}), cran = TRUE, error = TRUE)
@@ -128,7 +114,7 @@ test_that("serialization configurations can be registered", {
     list(serialize, serialize),
     list(unserialize, unserialize)
   ))
-  expect_true(length(mirai:::.[["serial"]][[3L]]) == 3L)
+  expect_length(mirai:::.[["serial"]][[3L]], 3L)
 })
 
 test_that("daemon reset is idempotent", {

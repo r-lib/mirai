@@ -21,7 +21,7 @@ test_that("dispatcher handles two 10,000-task stress loops", {
     q[[i]] <- mirai(1L)
     attr(q[[i]], "info") <- info()
   }
-  expect_true(sum(unlist(collect_mirai(q))) == 10000L)
+  expect_equal(sum(unlist(collect_mirai(q))), 10000L)
   expect_true(all(as.logical(lapply(lapply(q, attr, "info"), is.integer))))
 
   for (i in seq_len(10000L)) {
@@ -31,9 +31,9 @@ test_that("dispatcher handles two 10,000-task stress loops", {
     })
     attr(q[[i]], "info") <- info()
   }
-  expect_true(length(unique(unlist(collect_mirai(q)))) == 10000L)
+  expect_length(unique(unlist(collect_mirai(q))), 10000L)
   expect_true(all(as.logical(lapply(lapply(q, attr, "info"), is.integer))))
-  expect_true(info()[["completed"]] == 20018L)
+  expect_equal(info()[["completed"]], 20018L)
   expect_false(reset <- daemons(0))
   daemons_active <- !isFALSE(reset)
 })

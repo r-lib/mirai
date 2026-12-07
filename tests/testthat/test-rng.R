@@ -21,7 +21,7 @@ test_that("seeded daemons reproduce RNG results across compute profiles", {
   on.exit(if (default_daemons_active) daemons(0L, .compute = "default"), add = TRUE)
   expect_setup_true(setup)
 
-  expect_true(launch_local() == 1L)
+  expect_equal(launch_local(), 1L)
   expect_type(launch_remote(), "character")
   expect_s3_class(everywhere(TRUE, .min = 3L), "mirai_map")
   m <- mirai_map(1:12, rnorm)[]

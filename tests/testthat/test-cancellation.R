@@ -35,8 +35,8 @@ test_that("mirai cancellation preserves daemon state", {
   expect_true(all(m[] >= 20L))
   expect_s3_class(mirai(y)[], "errorValue")
   expect_identical(s, !logical(10L))
-  expect_true(info()[["connections"]] == 1L)
-  expect_true(length(nextget("url")) == 1L)
+  expect_equal(info()[["connections"]], 1L)
+  expect_length(nextget("url"), 1L)
   expect_s3_class(launch_remote(1), "miraiLaunchCmd")
 
   for (i in 1:25) {
@@ -46,13 +46,13 @@ test_that("mirai cancellation preserves daemon state", {
     })
     tryCatch(m[.stop], error = identity)
   }
-  expect_true(info()[["connections"]] == 1L)
+  expect_equal(info()[["connections"]], 1L)
   # Instantly-erroring tasks stress the cancellation timing window.
   for (i in 1:50) {
     m <- mirai_map(1:5, function(x) stop("error"))
     tryCatch(m[.stop], error = identity)
   }
-  expect_true(info()[["connections"]] == 1L)
+  expect_equal(info()[["connections"]], 1L)
 
   ns <- getNamespace("mirai")
   original_cli <- mock_binding(ns, "cli_enabled", FALSE)
@@ -83,11 +83,12 @@ test_that("mirai cancellation preserves daemon state", {
   if (is_mirai_error(e)) {
     expect_null(e$stack.trace)
   } else {
-    expect_true(e == 5L)
+    expect_s3_class(e, "errorValue")
+    expect_equal(unclass(e), 5L)
   }
   a <- mirai("alive", .timeout = 1000)[]
   if (!is_error_value(a)) {
-    expect_true(a == "alive")
+    expect_equal(a, "alive")
   }
   expect_false(reset <- daemons(0))
   daemons_active <- !isFALSE(reset)
