@@ -56,7 +56,7 @@ Other contributors:
 
 - Joe Cheng <joe@posit.co> \[contributor\]
 
-- Posit Software, PBC ([ROR](https://ror.org/03wc8by49)) \[copyright
-  holder, funder\]
+- Posit Software, PBC (ROR: 03wc8by49, `https://ror.org/03wc8by49`)
+  \[copyright holder, funder\]
 
 - Hibiki AI Limited \[copyright holder\]

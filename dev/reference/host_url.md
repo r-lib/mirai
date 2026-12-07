@@ -58,16 +58,16 @@ and named pipes on Windows.
 ``` r
 host_url()
 #>                 eth0              docker0 
-#> "tcp://10.1.0.196:0" "tcp://172.17.0.1:0" 
+#>   "tcp://10.1.0.4:0" "tcp://172.17.0.1:0" 
 host_url(tls = TRUE)
 #>                     eth0                  docker0 
-#> "tls+tcp://10.1.0.196:0" "tls+tcp://172.17.0.1:0" 
+#>   "tls+tcp://10.1.0.4:0" "tls+tcp://172.17.0.1:0" 
 host_url(tls = TRUE, port = 5555)
 #>                        eth0                     docker0 
-#> "tls+tcp://10.1.0.196:5555" "tls+tcp://172.17.0.1:5555" 
+#>   "tls+tcp://10.1.0.4:5555" "tls+tcp://172.17.0.1:5555" 
 
 local_url()
-#> [1] "abstract://311158fb377cbd8edf33541d"
+#> [1] "abstract://3cc13ed1cf551e461472d97f"
 local_url(tcp = TRUE)
 #> [1] "tcp://127.0.0.1:0"
 local_url(tcp = TRUE, port = 5555)
