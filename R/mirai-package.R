@@ -61,12 +61,14 @@
       .urlscheme <<- "ipc:///tmp/"
     }
   )
+  .runner <<- shQuote(system.file("scripts", "mirai-child.R", package = pkgname, lib.loc = libname))
 }
 
 # nocov end
 
 cli_enabled <- FALSE
 .command <- NULL
+.runner <- NULL
 .urlscheme <- NULL
 
 . <- `[[<-`(new.env(), "cp", "default")

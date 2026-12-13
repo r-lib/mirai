@@ -690,7 +690,11 @@ args_daemon_disp <- function(url, dots, rs = NULL, tls = NULL) {
 
 inproc_url <- function() sprintf("inproc://%s", random(12L))
 
-launch_daemon <- function(args) system2(.command, args = c("-e", shQuote(args)), wait = FALSE)
+to_hex <- function(x) paste(charToRaw(enc2utf8(x)), collapse = "")
+
+launch_daemon <- function(args, stdout = "", stderr = "") {
+  system2(.command, args = c(.runner, to_hex(args)), wait = FALSE, stdout = stdout, stderr = stderr)
+}
 
 launch_dispatcher <- function(url, dots, envir, serial, tls = NULL, pass = NULL, memory = NULL) {
   local <- is.numeric(url)
