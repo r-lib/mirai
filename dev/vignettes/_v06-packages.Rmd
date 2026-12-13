@@ -57,5 +57,5 @@ mirai supports transparent, inter-operable package use. Not relying on global op
 
 5. **CRAN package rules:**
    - Use only one daemon with `dispatcher = FALSE` (stays within 2-core limit)
-   - Always reset with `daemons(0)` at end of examples/test files, then sleep at least 1 second to ensure proper process exit
+   - Always reset with `daemons(0)` at end of examples/test files to ensure proper process exit
    - Never modify `asyncdial` or `autoexit` defaults for `daemon()` (or functions passing arguments to it like `daemons()`). This ensures processes exit with the host process.

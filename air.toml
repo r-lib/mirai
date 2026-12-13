@@ -4,6 +4,5 @@ indent-width = 2
 indent-style = "space"
 line-ending = "auto"
 persistent-line-breaks = false
-exclude = ["tests/"]
 default-exclude = true
 skip = []
