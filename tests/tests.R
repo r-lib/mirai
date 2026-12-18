@@ -18,6 +18,13 @@ NOT_CRAN <- Sys.getenv("NOT_CRAN") == "true"
 
 test_library("mirai")
 connection <- !is_error_value(collect_mirai(mirai(TRUE, .timeout = 2000L)))
+# render_profile() - validate renderer compute values
+test_null(mirai:::render_profile(NULL))
+test_null(mirai:::render_profile(TRUE))
+test_identical(mirai:::render_profile("gpu"), "gpu")
+test_error(mirai:::render_executor(identity, profile = FALSE), "invalid 'compute' chunk option")
+test_error(mirai:::render_executor(identity, profile = 123), "invalid 'compute' chunk option")
+test_error(mirai:::render_executor(identity, profile = NA), "invalid 'compute' chunk option")
 # core tests
 test_null(info())
 test_type("list", status())
@@ -829,17 +836,17 @@ requireNamespace("secretbase", quietly = TRUE) && requireNamespace("promises", q
 # render_executor() - evaluate a function call on a daemon
 connection && NOT_CRAN && {
   daemons(1L, .compute = "re", cleanup = FALSE)
-  test_equal(mirai:::render_executor(sum, list(1:10), "re"), 55L)
+  test_equal(mirai:::render_executor(sum, 1:10, profile = "re"), 55L)
   # state persists when fun assigns into the daemon's global env
-  test_true(mirai:::render_executor(function(x) {assign("re_state", x, envir = globalenv()); TRUE}, list(7L), "re"))
-  test_equal(mirai:::render_executor(function() get0("re_state", envir = globalenv()), list(), "re"), 7L)
+  test_true(mirai:::render_executor(function(x) {assign("re_state", x, envir = globalenv()); TRUE}, 7L, profile = "re"))
+  test_equal(mirai:::render_executor(function() get0("re_state", envir = globalenv()), profile = "re"), 7L)
   # the host session is isolated from the daemon's state
   test_false(exists("re_state"))
   # an unset compute profile errors informatively
-  test_error(mirai:::render_executor(sum, list(1L), "ghost"), "No daemons set for the 'ghost' compute profile")
+  test_error(mirai:::render_executor(sum, 1L, profile = "ghost"), "No daemons set for the 'ghost' compute profile")
   # the executor raises a daemon-side error with its original condition class
   e <- tryCatch(
-    mirai:::render_executor(function() stop(errorCondition("custom boom", class = "my_error")), list(), "re"),
+    mirai:::render_executor(function() stop(errorCondition("custom boom", class = "my_error")), profile = "re"),
     error = identity
   )
   test_true(inherits(e, "my_error"))
@@ -947,8 +954,8 @@ connection && NOT_CRAN && renderer_support() && {
   test_true(mirai:::probed[["cn\rnanonext"]])
   # render_executor() skips the probe for primitives and globalenv functions
   n0 <- length(ls(mirai:::probed))
-  test_equal(mirai:::render_executor(sum, list(1:10), "cn"), 55L)
-  test_equal(mirai:::render_executor(function() 42L, list(), "cn"), 42L)
+  test_equal(mirai:::render_executor(sum, 1:10, profile = "cn"), 55L)
+  test_equal(mirai:::render_executor(function() 42L, profile = "cn"), 42L)
   test_equal(length(ls(mirai:::probed)), n0)
   test_false(daemons(0L, .compute = "cn"))
   options(compute.executor = NULL)

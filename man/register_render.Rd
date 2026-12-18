@@ -27,6 +27,9 @@ code chunk:
 \item An untagged chunk evaluates in the host session, unchanged.
 }
 
+Only \code{TRUE} and non-empty character profile names are valid non-\code{NULL}
+\code{compute} values. Other values, including \code{FALSE}, error.
+
 Registration sets \code{options(compute.executor = ...)}. The renderers consult
 this option at each tagged chunk. No renderer package is attached or
 modified. To unregister, set \code{options(compute.executor = NULL)}.
