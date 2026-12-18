@@ -16,6 +16,9 @@
 #' - `#| compute: true` evaluates the chunk on the `"default"` profile.
 #' - An untagged chunk evaluates in the host session, unchanged.
 #'
+#' Only `TRUE` and non-empty character profile names are valid non-`NULL`
+#' `compute` values. Other values, including `FALSE`, error.
+#'
 #' Registration sets `options(compute.executor = ...)`. The renderers consult
 #' this option at each tagged chunk. No renderer package is attached or
 #' modified. To unregister, set `options(compute.executor = NULL)`.
@@ -96,12 +99,26 @@ register_render <- function() {
   invisible()
 }
 
-# The executor: call `fun` with `args` on a daemon of `profile` and return the
+# The executor: call `fun` with `...` on a daemon of `profile` and return the
 # value, or raise. require_daemons() is load-bearing: mirai() on an unset
 # profile launches an ephemeral daemon and silently defeats state persistence.
-# `.args` (not `...`) so `fun` / `args` do not persist in the daemon's global
-# env.
-render_executor <- function(fun, args, profile) {
+# `.args = environment()` keeps `fun` and its arguments out of the daemon's
+# global environment.
+render_profile <- function(compute) {
+  if (is.null(compute) || isTRUE(compute)) return(NULL)
+  if (
+    is.character(compute) && length(compute) == 1L && !is.na(compute) &&
+      nzchar(compute)
+  )
+    return(compute)
+  stop(
+    "invalid 'compute' chunk option; expected TRUE or a profile name",
+    call. = FALSE
+  )
+}
+
+render_executor <- function(fun, ..., profile) {
+  profile <- render_profile(profile)
   require_daemons(.compute = profile)
   check_single_daemon(profile)
   # Probe for the renderer package on the daemon once per (profile,
@@ -111,7 +128,7 @@ render_executor <- function(fun, args, profile) {
   env <- environment(fun)
   ns <- if (is.null(env)) "" else environmentName(env)
   if (nzchar(ns) && ns != "R_GlobalEnv") check_daemon_namespace(ns, profile)
-  res <- mirai(do.call(fun, args), .args = list(fun = fun, args = args), .compute = profile)[]
+  res <- mirai(fun(...), .args = environment(), .compute = profile)[]
   if (is_mirai_error(res)) {
     # re-raise with the daemon-side condition class and call, so tryCatch
     # handlers and `error: false` semantics see the original condition
