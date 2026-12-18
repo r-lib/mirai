@@ -837,6 +837,7 @@ requireNamespace("secretbase", quietly = TRUE) && requireNamespace("promises", q
 connection && NOT_CRAN && {
   daemons(1L, .compute = "re", cleanup = FALSE)
   test_equal(mirai:::render_executor(sum, 1:10, profile = "re"), 55L)
+  test_equal(mirai:::render_executor(sum, 1:10, 11:20, profile = "re"), 210L)
   # state persists when fun assigns into the daemon's global env
   test_true(mirai:::render_executor(function(x) {assign("re_state", x, envir = globalenv()); TRUE}, 7L, profile = "re"))
   test_equal(mirai:::render_executor(function() get0("re_state", envir = globalenv()), profile = "re"), 7L)
