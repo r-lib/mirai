@@ -23,25 +23,21 @@ get_warning <- function(expr) {
   warning
 }
 
+strip_knitr_check_error <- function(lines) {
+  rules <- grep("^~+$", lines)
+  if (length(rules) >= 2L) {
+    lines <- lines[seq_len(rules[[1L]] - 1L)]
+  }
+  lines
+}
+
 test_that("render_profile validates raw compute options", {
   expect_null(mirai:::render_profile(NULL))
   expect_null(mirai:::render_profile(TRUE))
   expect_identical(mirai:::render_profile("gpu"), "gpu")
-  expect_error(
-    mirai:::render_executor(identity, profile = FALSE),
-    "invalid 'compute' chunk option",
-    fixed = TRUE
-  )
-  expect_error(
-    mirai:::render_executor(identity, profile = 123),
-    "invalid 'compute' chunk option",
-    fixed = TRUE
-  )
-  expect_error(
-    mirai:::render_executor(identity, profile = NA),
-    "invalid 'compute' chunk option",
-    fixed = TRUE
-  )
+  expect_snapshot(mirai:::render_executor(identity, profile = FALSE), error = TRUE)
+  expect_snapshot(mirai:::render_executor(identity, profile = 123), error = TRUE)
+  expect_snapshot(mirai:::render_executor(identity, profile = NA), error = TRUE)
 })
 
 test_that("render_executor evaluates function calls on a daemon", {
@@ -66,11 +62,7 @@ test_that("render_executor evaluates function calls on a daemon", {
     7L
   )
   expect_false(exists("re_state"))
-  expect_error(
-    mirai:::render_executor(sum, 1L, profile = "ghost"),
-    "No daemons set for the 'ghost' compute profile",
-    fixed = TRUE
-  )
+  expect_snapshot(mirai:::render_executor(sum, 1L, profile = "ghost"), error = TRUE)
 
   e <- tryCatch(
     mirai:::render_executor(
@@ -102,7 +94,7 @@ test_that("register_render requires a supporting renderer", {
   )
   on.exit(restore_binding(bns, "requireNamespace", original_require_namespace), add = TRUE)
 
-  expect_error(register_render(), "supports chunk routing", fixed = TRUE)
+  expect_snapshot(register_render(), error = TRUE)
 })
 
 test_that("register_render detects renderer support and existing registrations", {
@@ -195,11 +187,7 @@ test_that("check_daemon_namespace probes and caches renderer availability", {
   expect_setup_true(setup)
   register_render()
 
-  expect_error(
-    mirai:::check_daemon_namespace("nonsensepkg", "cn"),
-    "does not have the 'nonsensepkg' package installed",
-    fixed = TRUE
-  )
+  expect_snapshot(mirai:::check_daemon_namespace("nonsensepkg", "cn"), error = TRUE)
   expect_null(mirai:::probed[["cn\rnanonext"]])
   mirai:::check_daemon_namespace("nanonext", "cn")
   expect_true(mirai:::probed[["cn\rnanonext"]])
@@ -222,7 +210,6 @@ test_that("check_daemon_namespace probes and caches renderer availability", {
 test_that("register_render routes knitr chunks to daemons", {
   skip_unless_extended_connection()
   skip_if_not_installed("knitr")
-  skip_if_not_installed("evaluate")
   skip_if_not(
     is.function(get0("eng_r_remote", envir = asNamespace("knitr"), inherits = FALSE)),
     "Installed knitr does not support chunk routing"
@@ -238,10 +225,10 @@ test_that("register_render routes knitr chunks to daemons", {
   register_render()
 
   expect_match(knit_chunk(sprintf("Sys.getpid() == %dL", hostpid)), "TRUE", fixed = TRUE)
-  expect_error(
+  expect_snapshot(
     knit_chunk("1L", "compute: ghost"),
-    "No daemons set for the 'ghost' compute profile",
-    fixed = TRUE
+    error = TRUE,
+    transform = strip_knitr_check_error
   )
 
   setup <- daemons(1L, .compute = "kn", cleanup = FALSE)
@@ -256,7 +243,11 @@ test_that("register_render routes knitr chunks to daemons", {
   invisible(knit_chunk("kn_state <- 41L", "compute: kn"))
   expect_match(knit_chunk("kn_state + 1L", "compute: kn"), "42", fixed = TRUE)
   expect_match(knit_chunk("exists('kn_state')"), "FALSE", fixed = TRUE)
-  expect_error(knit_chunk("stop('boom')", c("compute: kn", "error: false")), "boom")
+  expect_snapshot(
+    knit_chunk("stop('boom')", c("compute: kn", "error: false")),
+    error = TRUE,
+    transform = strip_knitr_check_error
+  )
 
   figpath <- file.path(tempdir(), "knfig-")
   on.exit(unlink(Sys.glob(paste0(figpath, "*.png"))), add = TRUE)
@@ -303,11 +294,7 @@ test_that("register_render routes litedown chunks to daemons", {
   register_render()
 
   expect_match(fuse_chunk(sprintf("Sys.getpid() == %dL", hostpid)), "TRUE", fixed = TRUE)
-  expect_error(
-    fuse_chunk("1L", "compute: ghost"),
-    "No daemons set for the 'ghost' compute profile",
-    fixed = TRUE
-  )
+  expect_snapshot(fuse_chunk("1L", "compute: ghost"), error = TRUE)
 
   setup <- daemons(1L, .compute = "ld", cleanup = FALSE)
   on.exit(if (daemons_set("ld")) daemons(0L, .compute = "ld"), add = TRUE)

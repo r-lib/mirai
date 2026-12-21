@@ -27,13 +27,11 @@ Imports:
     nanonext (>= 1.10.4.9000)
 Suggests: 
     cli,
-    evaluate,
     knitr,
     litedown,
     mori,
     otel,
     otelsdk,
-    rlang,
     secretbase,
     testthat
 Enhances: 
@@ -42,8 +40,7 @@ Enhances:
 VignetteBuilder: 
     litedown
 Remotes:
-    shikokuchuo/knitr@compute,
-    shikokuchuo/litedown@compute,
+    yihui/knitr,
     r-lib/nanonext
 Config/Needs/coverage: rlang
 Config/Needs/website: tidyverse/tidytemplate
