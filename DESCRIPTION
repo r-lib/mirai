@@ -27,6 +27,7 @@ Imports:
     nanonext (>= 1.10.4.9000)
 Suggests: 
     cli,
+    knitr,
     litedown,
     mori,
     otel,
@@ -39,6 +40,7 @@ Enhances:
 VignetteBuilder: 
     litedown
 Remotes:
+    yihui/knitr,
     r-lib/nanonext
 Config/Needs/coverage: rlang
 Config/Needs/website: tidyverse/tidytemplate
