@@ -6,7 +6,6 @@
 
 #### Updates
 
-* Fixes errors such as 'No daemons set.' failing with 'there is no package called 'rlang'' when cli is installed without rlang. Plain error messages are now used in that case.
 * Local daemons are now launched from a static script rather than `Rscript -e`, leaving no temporary command file on Windows, and package tests no longer need to sleep after `daemons(0)` (#675).
 * Improves performance by reducing NNG task-thread contention in nanonext.
 
