@@ -30,6 +30,15 @@ test_that("mirai_map collects results and propagates errors", {
   mres <- mirai_map(data.frame(1:3, 3:1), sum, .args = list(3L))[.flat]
   expect_identical(mres, rep(7L, 3L))
   expect_null(names(mres))
+
+  add <- function(x = 10L, y = 0L) x + y
+  named_col <- matrix(1:2, ncol = 1L, dimnames = list(c("a", "b"), "y"))
+  unnamed_col <- matrix(1:2, ncol = 1L, dimnames = list(c("a", "b"), NULL))
+  expect_identical(mirai_map(named_col, add)[.flat], c(a = 11L, b = 12L))
+  expect_identical(mirai_map(named_col[1L, , drop = FALSE], add)[.flat], c(a = 11L))
+  expect_identical(mirai_map(unnamed_col, add)[.flat], c(a = 1L, b = 2L))
+  expect_identical(mirai_map(unnamed_col[1L, , drop = FALSE], add)[.flat], c(a = 1L))
+
   expect_identical(mirai_map(list(c(a = 1, b = 1, c = 1), 3), sum)[.flat], c(3, 3))
   expect_snapshot(mirai_map(list("a"), function(x) x + 1L)[.flat], error = TRUE)
   expect_type(mirai_map(list(quote(1 + 2)), identity)[][[1]], "language")
