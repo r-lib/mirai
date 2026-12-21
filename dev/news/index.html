@@ -63,6 +63,8 @@
 <h5 id="updates-development-version">Updates<a class="anchor" aria-label="anchor" href="#updates-development-version"></a></h5>
 <ul><li>Local daemons are now launched from a static script rather than <code>Rscript -e</code>, leaving no temporary command file on Windows, and package tests no longer need to sleep after <code>daemons(0)</code> (<a href="https://github.com/r-lib/mirai/issues/675" class="external-link">#675</a>).</li>
 <li>Improves performance by reducing NNG task-thread contention in nanonext.</li>
+<li>
+<code><a href="../reference/host_url.html">local_url()</a></code> and in-process URLs now use <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile()</a></code>-based names; on macOS and other non-Linux POSIX platforms only, local Unix domain sockets also use <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code> instead of <code>/tmp</code>.</li>
 </ul></div>
 </div>
     <div class="section level2">

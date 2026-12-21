@@ -18,6 +18,12 @@
   ([\#675](https://github.com/r-lib/mirai/issues/675)).
 - Improves performance by reducing NNG task-thread contention in
   nanonext.
+- [`local_url()`](https://mirai.r-lib.org/dev/reference/host_url.md) and
+  in-process URLs now use
+  [`tempfile()`](https://rdrr.io/r/base/tempfile.html)-based names; on
+  macOS and other non-Linux POSIX platforms only, local Unix domain
+  sockets also use [`tempdir()`](https://rdrr.io/r/base/tempfile.html)
+  instead of `/tmp`.
 
 ## mirai 2.7.4
 
