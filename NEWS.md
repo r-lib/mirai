@@ -8,6 +8,7 @@
 
 * Local daemons are now launched from a static script rather than `Rscript -e`, leaving no temporary command file on Windows, and package tests no longer need to sleep after `daemons(0)` (#675).
 * Improves performance by reducing NNG task-thread contention in nanonext.
+* `local_url()` and in-process URLs now use `tempfile()`-based names; on macOS and other non-Linux POSIX platforms only, local Unix domain sockets also use `tempdir()` instead of `/tmp`.
 
 # mirai 2.7.4
 
