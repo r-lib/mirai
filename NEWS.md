@@ -8,8 +8,7 @@
 
 * Local daemons are now launched from a static script rather than `Rscript -e`, leaving no temporary command file on Windows, and package tests no longer need to sleep after `daemons(0)` (#675).
 * Improves performance by reducing NNG task-thread contention in nanonext.
-* Local Unix domain socket files now use R's session temporary directory instead of `/tmp`, respecting the temporary directory selected when R starts.
-* Daemon launch commands now escape quotes in URLs, including those in temporary directory names.
+* Local Unix domain sockets now use `tempdir()` instead of `/tmp` on macOS and other non-Linux POSIX platforms only.
 
 # mirai 2.7.4
 
