@@ -58,11 +58,10 @@ checks, so they run again on the next routed chunk (for example after a
 mid-session \code{daemons(0)}).
 }
 \examples{
-\dontrun{
+\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
 # in a setup chunk of a knitr / R Markdown / Quarto / litedown document:
 library(mirai)
 daemons(1, .compute = "gpu", cleanup = FALSE)
 register_render()
-}
-
+\dontshow{\}) # examplesIf}
 }
