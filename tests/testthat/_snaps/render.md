@@ -47,6 +47,14 @@
       Error:
       ! compute profile 'cn' daemon does not have the 'nonsensepkg' package installed; install it there to evaluate routed chunks
 
+---
+
+    Code
+      mirai:::check_daemon_namespace("nonsensepkg", NULL)
+    Condition
+      Error:
+      ! compute profile 'default' daemon does not have the 'nonsensepkg' package installed; install it there to evaluate routed chunks
+
 # register_render routes knitr chunks to daemons
 
     Code

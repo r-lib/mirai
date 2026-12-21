@@ -110,11 +110,12 @@ test_that("register_render detects renderer support and existing registrations",
 
   bns <- getNamespace("base")
   original <- bns[["get0"]]
+  unsupported <- "eng_r_remote"
   original_get0 <- mock_binding(
     bns,
     "get0",
     function(x, envir = as.environment(-1L), mode = "any", inherits = TRUE, ifnotfound = NULL) {
-      if (x == "eng_r_remote") {
+      if (x == unsupported) {
         return(NULL)
       }
       original(x, envir = envir, mode = mode, inherits = inherits, ifnotfound = ifnotfound)
@@ -134,6 +135,10 @@ test_that("register_render detects renderer support and existing registrations",
     fixed = TRUE
   )))
   expect_identical(getOption("compute.executor"), mirai:::render_executor)
+
+  unsupported <- "record_remote"
+  warnings <- get_warnings(register_render())
+  expect_true(any(grepl("litedown does not support chunk routing", warnings, fixed = TRUE)))
   options(compute.executor = NULL)
   expect_null(getOption("compute.executor"))
 })
@@ -165,6 +170,11 @@ test_that("check_single_daemon warns once for multi-daemon profiles", {
   on.exit(if (daemons_set("css")) daemons(0L, .compute = "css"), add = TRUE)
   expect_null(get_warning(mirai:::check_single_daemon("css")))
   expect_false(daemons(0L, .compute = "css"))
+
+  daemons(sync = TRUE)
+  on.exit(if (daemons_set()) daemons(0L), add = TRUE)
+  expect_null(get_warning(mirai:::check_single_daemon(NULL)))
+  expect_false(daemons(0L))
 
   daemons(url = local_url(), .compute = "csz")
   on.exit(if (daemons_set("csz")) daemons(0L, .compute = "csz"), add = TRUE)
@@ -202,6 +212,14 @@ test_that("check_daemon_namespace probes and caches renderer availability", {
   expect_equal(mirai:::render_executor(function() 42L, profile = "cn"), 42L)
   expect_equal(length(ls(mirai:::probed)), n0)
   expect_false(daemons(0L, .compute = "cn"))
+
+  setup <- daemons(1L, cleanup = FALSE)
+  on.exit(if (daemons_set()) daemons(0L), add = TRUE)
+  expect_setup_true(setup)
+  expect_snapshot(mirai:::check_daemon_namespace("nonsensepkg", NULL), error = TRUE)
+  mirai:::check_daemon_namespace("nanonext", NULL)
+  expect_true(mirai:::probed[["default\rnanonext"]])
+  expect_false(daemons(0L))
 
   options(compute.executor = NULL)
   expect_null(getOption("compute.executor"))
