@@ -186,43 +186,51 @@ test_that("check_single_daemon warns once for multi-daemon profiles", {
   expect_null(getOption("compute.executor"))
 })
 
-test_that("check_daemon_namespace probes and caches renderer availability", {
+test_that("render_executor namespace checks ignore daemon globals", {
   skip_unless_extended_connection()
-  skip_if_not(renderer_support(), "No installed renderer supports chunk routing")
-  original_executor <- getOption("compute.executor")
-  on.exit(options(compute.executor = original_executor), add = TRUE)
 
-  setup <- daemons(1L, .compute = "cn", cleanup = FALSE)
+  setup <- daemons(1L, .compute = "cns", cleanup = FALSE)
+  on.exit(if (daemons_set("cns")) daemons(0L, .compute = "cns"), add = TRUE)
+  expect_setup_true(setup)
+
+  expect_true(mirai:::render_executor(
+    function() {
+      assign("requireNamespace", function(...) FALSE, envir = globalenv())
+      TRUE
+    },
+    profile = "cns"
+  ))
+  expect_equal(mirai:::render_executor(identity, 1L, profile = "cns"), 1L)
+  expect_false(daemons(0L, .compute = "cns"))
+})
+
+test_that("render_executor reports missing renderer namespaces", {
+  skip_unless_extended_connection()
+
+  daemons(sync = TRUE, .compute = "cn")
   on.exit(if (daemons_set("cn")) daemons(0L, .compute = "cn"), add = TRUE)
-  expect_setup_true(setup)
-  register_render()
-
-  expect_snapshot(mirai:::check_daemon_namespace("nonsensepkg", "cn"), error = TRUE)
-  expect_null(mirai:::probed[["cn\rnanonext"]])
-  mirai:::check_daemon_namespace("nanonext", "cn")
-  expect_true(mirai:::probed[["cn\rnanonext"]])
-
-  register_render()
-  expect_null(mirai:::probed[["cn\rnanonext"]])
-  mirai:::check_daemon_namespace("nanonext", "cn")
-  expect_true(mirai:::probed[["cn\rnanonext"]])
-
-  n0 <- length(ls(mirai:::probed))
-  expect_equal(mirai:::render_executor(sum, 1:10, profile = "cn"), 55L)
-  expect_equal(mirai:::render_executor(function() 42L, profile = "cn"), 42L)
-  expect_equal(length(ls(mirai:::probed)), n0)
-  expect_false(daemons(0L, .compute = "cn"))
-
-  setup <- daemons(1L, cleanup = FALSE)
+  daemons(sync = TRUE)
   on.exit(if (daemons_set()) daemons(0L), add = TRUE)
-  expect_setup_true(setup)
-  expect_snapshot(mirai:::check_daemon_namespace("nonsensepkg", NULL), error = TRUE)
-  mirai:::check_daemon_namespace("nanonext", NULL)
-  expect_true(mirai:::probed[["default\rnanonext"]])
-  expect_false(daemons(0L))
 
-  options(compute.executor = NULL)
-  expect_null(getOption("compute.executor"))
+  bns <- getNamespace("base")
+  original <- bns[["requireNamespace"]]
+  original_require_namespace <- mock_binding(
+    bns,
+    "requireNamespace",
+    function(package, ..., quietly = FALSE) {
+      if (package == "base") {
+        FALSE
+      } else {
+        original(package, ..., quietly = quietly)
+      }
+    }
+  )
+  on.exit(restore_binding(bns, "requireNamespace", original_require_namespace), add = TRUE)
+
+  expect_snapshot(mirai:::render_executor(identity, 1L, profile = "cn"), error = TRUE)
+  expect_snapshot(mirai:::render_executor(identity, 1L, profile = NULL), error = TRUE)
+  expect_false(daemons(0L, .compute = "cn"))
+  expect_false(daemons(0L))
 })
 
 test_that("register_render routes knitr chunks to daemons", {

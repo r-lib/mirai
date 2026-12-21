@@ -45,17 +45,17 @@ in the host session.
 
 Each daemon of a routed profile needs the renderer package installed:
 \pkg{knitr} for \pkg{knitr} documents, or \pkg{litedown} for \pkg{litedown}
-documents. Use the same version as on the host. The executor checks for
-the renderer package before it sends the
-first chunk to a daemon, and fails with an informative error if it is
-missing. For \pkg{knitr} chunks that plot, use the same R version on host
+documents. Use the same version as on the host. The executor checks the
+daemon for the renderer package before evaluating each routed chunk, and
+fails with an informative error if it is missing. For \pkg{knitr} chunks
+that plot, use the same R version on host
 and daemon: recorded plots are not portable across R or graphics engine
 versions.
 
 You can call \code{register_render()} more than once. It warns if a different
-executor is already registered. Each call resets the per-profile daemon
-checks, so they run again on the next routed chunk (for example after a
-mid-session \code{daemons(0)}).
+executor is already registered. Each call resets the per-profile
+single-daemon check, so it runs again on the next routed chunk (for example
+after a mid-session \code{daemons(0)}).
 }
 \examples{
 \dontshow{if (interactive()) withAutoprint(\{ # examplesIf}

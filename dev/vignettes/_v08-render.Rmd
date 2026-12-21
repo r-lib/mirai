@@ -26,19 +26,19 @@ knitr::knit_hooks$set(source = function(x, options) {
 
 ### 1. Overview
 
-`register_render()` lets selected R code chunks of a knitr, R Markdown, Quarto or litedown document evaluate on a mirai daemon instead of in the host session.
+When you render a knitr, R Markdown, Quarto, or litedown document, `register_render()` lets you evaluate selected R chunks on a mirai daemon. Other chunks continue to evaluate in the host session.
 
-This is useful when a document mixes lightweight narrative code with chunks that need more resources: a GPU machine, a high-memory node, or a separate process that keeps the host session responsive.
+This is useful for chunks that need a GPU, more memory, or access to a different machine.
 
-Chunk routing is controlled by a single chunk option:
+Use the `compute` chunk option to choose where each chunk evaluates:
 
   + `#| compute: gpu` evaluates the chunk on the `"gpu"` compute profile
   + `#| compute: true` evaluates the chunk on the `"default"` profile
   + an untagged chunk evaluates in the host session, unchanged
 
-### 2. The Setup Chunk
+### 2. The setup chunk
 
-Everything below goes in the document's setup chunk. Set up one daemon per routing profile with `cleanup = FALSE`. Then call `register_render()` once to register mirai as the evaluation executor for knitr and litedown:
+In the document's setup chunk, create one daemon for each compute profile. Set `cleanup = FALSE` so objects remain available between chunks. Then call `register_render()`:
 
 ```{r}
 #| label: setup
@@ -50,15 +50,15 @@ daemons(1, .compute = "gpu", cleanup = FALSE)
 register_render()
 ```
 
-Registration sets `options(compute.executor = ...)`. The renderers consult this option at each tagged chunk. No renderer package is attached or modified. To unregister, set `options(compute.executor = NULL)`.
+`register_render()` sets `options(compute.executor = ...)`. The renderers use this option for each tagged chunk. `register_render()` does not attach or modify either renderer package. To unregister, set `options(compute.executor = NULL)`.
 
-`cleanup = FALSE` preserves the daemon's global environment between chunks, so objects created in one chunk are visible in later chunks on the same profile — mirroring a normal rendering session. A single daemon keeps those chunks in the same process.
+With `cleanup = FALSE`, objects created in one chunk remain in the daemon's global environment and are available to later chunks on the same profile. One daemon per profile keeps all chunks in the same process.
 
-For remote execution, supply `url` and `remote` to `daemons()` in the usual way, for example `daemons(1, url = host_url(), remote = remote_config(), .compute = "gpu", cleanup = FALSE)`. Routed chunks then run on the remote machine, and figures are transferred back to the host automatically.
+For remote execution, pass `url` and `remote` to `daemons()`, for example `daemons(1, url = host_url(), remote = remote_config(), .compute = "gpu", cleanup = FALSE)`. Routed chunks then run on the remote machine, and figures are transferred back to the host.
 
-### 3. Tag Chunks with `compute`
+### 3. Tag chunks with `compute`
 
-Add `#| compute: <profile>` to any chunk that should run on a daemon. This chunk runs on the `"gpu"` profile, in a separate process from the host:
+Add `#| compute: <profile>` to a chunk to evaluate it on a daemon. The following chunk uses the `"gpu"` profile:
 
 ```{r}
 #| label: routed
@@ -66,18 +66,18 @@ Add `#| compute: <profile>` to any chunk that should run on a daemon. This chunk
 Sys.getpid()
 ```
 
-Untagged chunks evaluate in the host session. The process IDs confirm that the routed chunk ran in a different process:
+An untagged chunk evaluates in the host session. The different process IDs show where the chunks ran:
 
 ```{r}
 #| label: host
 Sys.getpid()
 ```
 
-Note the isolation rule: a routed chunk shares state only with other chunks on the same profile. A routed chunk cannot see objects in the host session: there is no closure capture from the host, so each routed chunk is self-contained. Objects it creates are visible neither to the host session nor to chunks on other profiles. Inline R code always evaluates in the host session.
+Routed chunks share state only with other chunks on the same profile. They cannot access objects in the host session, and there is no closure capture from the host. Objects created by a routed chunk are not visible in the host session or on other profiles. Inline R code always evaluates in the host session.
 
-### 4. State Persists Between Chunks on a Profile
+### 4. State persists between chunks on a profile
 
-Because each routing profile uses a single daemon with `cleanup = FALSE`, objects created by one routed chunk are available to later chunks on the same profile:
+The second chunk uses the `model` object created by the first:
 
 ```{r}
 #| label: state1
@@ -91,7 +91,7 @@ coef(model)
 summary(model)$r.squared
 ```
 
-The host session and other profiles remain isolated — `model` does not exist in the host session:
+The host session and other profiles cannot access `model`:
 
 ```{r}
 #| label: isolated
@@ -100,7 +100,7 @@ exists("model")
 
 ### 5. Figures
 
-Figures produced by routed chunks work with local and remote daemons alike. Under knitr they are recorded on the daemon and replayed on the host device. Under litedown they are recorded to files on the daemon and transferred back to the document's figure directory. No extra chunk options are needed:
+Routed chunks can produce figures on local and remote daemons. knitr records plots on the daemon and replays them on the host device. litedown writes plot files on the daemon and transfers them to the document's figure directory. No additional chunk options are required:
 
 ```{r}
 #| label: figure
@@ -108,16 +108,16 @@ Figures produced by routed chunks work with local and remote daemons alike. Unde
 plot(iris$Petal.Length, iris$Sepal.Length, col = iris$Species)
 ```
 
-### 6. Requirements and Notes
+### 6. Requirements and notes
 
-  + Each daemon of a routed profile needs the renderer package installed: knitr for knitr documents, or litedown for litedown documents. Use the same version as on the host. The executor checks for the renderer package before it sends the first chunk to a daemon, and fails with an informative error if it is missing. No packages are loaded on the daemon in advance.
-  + For knitr chunks that plot, use the same R version on host and daemon: recorded plots are not portable across R or graphics engine versions.
-  + Relative paths in routed chunks resolve against the daemon's working directory and filesystem, not the host's.
-  + Options evaluated after the chunk in the host session, such as knitr's `eval.after`, do not see daemon state.
-  + Chunk caching works as usual for routed chunks: the chunk evaluates on the daemon, and the renderer caches its output. Under knitr the cache lives on the host, so on a cache hit the chunk is not re-sent to the daemon. With a warm cache and fresh daemons, a routed chunk that depends on an earlier cached routed chunk will not find its state there. Under litedown the cache writes to the daemon's filesystem instead. This is correct for local daemons but ineffective for remote ones.
-  + Routed chunks draw the daemon's random number stream, not the host's. A host-side `set.seed()` does not make routed chunks reproducible. Supply `seed` to `daemons()` instead.
-  + You can call `register_render()` more than once. If daemons are reset with `daemons(0)` mid-render, call `register_render()` again so the replacement daemons are re-checked.
-  + Chunks on a profile evaluate sequentially in one process. This feature routes whole chunks rather than parallelizing within a chunk. For parallel workloads inside a chunk, use `mirai()` or `mirai_map()` as usual.
+  + Install the document's renderer package on every daemon used for routed chunks. Use the same renderer version on the host and daemon. The executor checks for the package before it evaluates each routed chunk. If the package is unavailable, the executor reports an error. No packages are loaded on the daemon in advance.
+  + For knitr chunks that produce plots, use the same R version on the host and daemon. Recorded plots are not portable across R or graphics engine versions.
+  + Relative paths in routed chunks use the daemon's working directory and filesystem, not those of the host.
+  + Options that the host evaluates after the chunk, such as knitr's `eval.after`, cannot access daemon state.
+  + The renderer caches output from routed chunks in the same way as local chunks. knitr stores the cache on the host, so a cached chunk is not sent to the daemon again. If you use fresh daemons with a warm cache, later chunks cannot access state created by earlier cached chunks. litedown stores the cache on the daemon's filesystem. This cache is effective for local daemons only.
+  + Routed chunks use the daemon's random number stream. A call to `set.seed()` on the host does not make routed chunks reproducible. Set the `seed` argument in `daemons()` instead.
+  + You can call `register_render()` more than once. If you reset daemons with `daemons(0)` during rendering, call `register_render()` again. This re-runs the single-daemon check on the replacement daemons.
+  + Chunks on the same profile evaluate sequentially in one process. Chunk routing does not parallelize code within a chunk. Use `mirai()` or `mirai_map()` for parallel work inside a chunk.
 
 ```{r}
 #| label: cleanup

@@ -39,21 +39,21 @@
       Error:
       ! requires a knitr or litedown version that supports chunk routing
 
-# check_daemon_namespace probes and caches renderer availability
+# render_executor reports missing renderer namespaces
 
     Code
-      mirai:::check_daemon_namespace("nonsensepkg", "cn")
+      mirai:::render_executor(identity, 1L, profile = "cn")
     Condition
       Error:
-      ! compute profile 'cn' daemon does not have the 'nonsensepkg' package installed; install it there to evaluate routed chunks
+      ! compute profile 'cn' daemon does not have the 'base' package installed; install it there to evaluate routed chunks
 
 ---
 
     Code
-      mirai:::check_daemon_namespace("nonsensepkg", NULL)
+      mirai:::render_executor(identity, 1L, profile = NULL)
     Condition
       Error:
-      ! compute profile 'default' daemon does not have the 'nonsensepkg' package installed; install it there to evaluate routed chunks
+      ! compute profile 'default' daemon does not have the 'base' package installed; install it there to evaluate routed chunks
 
 # register_render routes knitr chunks to daemons
 
