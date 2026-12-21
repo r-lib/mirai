@@ -23,6 +23,27 @@ get_warning <- function(expr) {
   warning
 }
 
+test_that("render_profile validates raw compute options", {
+  expect_null(mirai:::render_profile(NULL))
+  expect_null(mirai:::render_profile(TRUE))
+  expect_identical(mirai:::render_profile("gpu"), "gpu")
+  expect_error(
+    mirai:::render_executor(identity, profile = FALSE),
+    "invalid 'compute' chunk option",
+    fixed = TRUE
+  )
+  expect_error(
+    mirai:::render_executor(identity, profile = 123),
+    "invalid 'compute' chunk option",
+    fixed = TRUE
+  )
+  expect_error(
+    mirai:::render_executor(identity, profile = NA),
+    "invalid 'compute' chunk option",
+    fixed = TRUE
+  )
+})
+
 test_that("render_executor evaluates function calls on a daemon", {
   skip_unless_extended_connection()
 
@@ -30,22 +51,23 @@ test_that("render_executor evaluates function calls on a daemon", {
   on.exit(if (daemons_set("re")) daemons(0L, .compute = "re"), add = TRUE)
   expect_setup_true(setup)
 
-  expect_equal(mirai:::render_executor(sum, list(1:10), "re"), 55L)
+  expect_equal(mirai:::render_executor(sum, 1:10, profile = "re"), 55L)
+  expect_equal(mirai:::render_executor(sum, 1:10, 11:20, profile = "re"), 210L)
   expect_true(mirai:::render_executor(
     function(x) {
       assign("re_state", x, envir = globalenv())
       TRUE
     },
-    list(7L),
-    "re"
+    7L,
+    profile = "re"
   ))
   expect_equal(
-    mirai:::render_executor(function() get0("re_state", envir = globalenv()), list(), "re"),
+    mirai:::render_executor(function() get0("re_state", envir = globalenv()), profile = "re"),
     7L
   )
   expect_false(exists("re_state"))
   expect_error(
-    mirai:::render_executor(sum, list(1L), "ghost"),
+    mirai:::render_executor(sum, 1L, profile = "ghost"),
     "No daemons set for the 'ghost' compute profile",
     fixed = TRUE
   )
@@ -53,8 +75,7 @@ test_that("render_executor evaluates function calls on a daemon", {
   e <- tryCatch(
     mirai:::render_executor(
       function() stop(errorCondition("custom boom", class = "my_error")),
-      list(),
-      "re"
+      profile = "re"
     ),
     error = identity
   )
@@ -189,8 +210,8 @@ test_that("check_daemon_namespace probes and caches renderer availability", {
   expect_true(mirai:::probed[["cn\rnanonext"]])
 
   n0 <- length(ls(mirai:::probed))
-  expect_equal(mirai:::render_executor(sum, list(1:10), "cn"), 55L)
-  expect_equal(mirai:::render_executor(function() 42L, list(), "cn"), 42L)
+  expect_equal(mirai:::render_executor(sum, 1:10, profile = "cn"), 55L)
+  expect_equal(mirai:::render_executor(function() 42L, profile = "cn"), 42L)
   expect_equal(length(ls(mirai:::probed)), n0)
   expect_false(daemons(0L, .compute = "cn"))
 
