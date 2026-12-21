@@ -105,7 +105,6 @@ test_that("local daemon errors and task racing work", {
   expect_printable(mlc)
   expect_snapshot(
     launch_remote(1L, remote = remote_config(command = "echo", args = "invalid")),
-    cran = TRUE,
     error = TRUE
   )
   expect_snapshot(
@@ -113,7 +112,6 @@ test_that("local daemon errors and task racing work", {
       3L,
       remote = remote_config(command = "echo", args = list(c("test", "."), c("test", ".")))
     ),
-    cran = TRUE,
     error = TRUE
   )
   expect_false(daemons(0L))
@@ -164,7 +162,7 @@ test_that("daemon compute profiles work", {
     expect_equal(mp$data, 3)
   }
   expect_type(status(.compute = "new")[["connections"]], "integer")
-  expect_snapshot(mirai_map(1:2, "a function", .compute = "new"), cran = TRUE, error = TRUE)
+  expect_snapshot(mirai_map(1:2, "a function", .compute = "new"), error = TRUE)
   expect_false(daemons(0L, .compute = "new"))
 })
 
@@ -189,7 +187,6 @@ test_that("URL-based daemon configurations work", {
   )
   expect_snapshot(
     launch_remote(remote = ssh_config("ssh://127.0.0.1:5456", tunnel = TRUE)),
-    cran = TRUE,
     error = TRUE
   )
   expect_false(daemons(0L))

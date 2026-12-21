@@ -14,32 +14,26 @@ test_that("mirai and daemon inputs are validated", {
   local_rng_state()
   on.exit(if (daemons_set()) daemons(0L), add = TRUE)
 
-  expect_snapshot(mirai(), cran = TRUE, error = TRUE)
-  expect_snapshot(mirai(a, 1), cran = TRUE, error = TRUE)
-  expect_snapshot(mirai(a, foo = 1, 2), cran = TRUE, error = TRUE)
-  expect_snapshot(mirai(a, .args = list(1)), cran = TRUE, error = TRUE)
-  expect_snapshot(mirai_map(1:2, identity), cran = TRUE, error = TRUE)
-  expect_snapshot(daemons(url = "URL"), cran = TRUE, error = TRUE)
-  expect_snapshot(daemons(-1), cran = TRUE, error = TRUE)
-  expect_snapshot(daemons(raw(0L)), cran = TRUE, error = TRUE)
-  expect_snapshot(
-    daemons(1, dispatcher = ""),
-    cran = TRUE,
-    error = TRUE,
-    transform = normalize_if_error
-  )
+  expect_snapshot(mirai(), error = TRUE)
+  expect_snapshot(mirai(a, 1), error = TRUE)
+  expect_snapshot(mirai(a, foo = 1, 2), error = TRUE)
+  expect_snapshot(mirai(a, .args = list(1)), error = TRUE)
+  expect_snapshot(mirai_map(1:2, identity), error = TRUE)
+  expect_snapshot(daemons(url = "URL"), error = TRUE)
+  expect_snapshot(daemons(-1), error = TRUE)
+  expect_snapshot(daemons(raw(0L)), error = TRUE)
+  expect_snapshot(daemons(1, dispatcher = ""), error = TRUE, transform = normalize_if_error)
   expect_snapshot(
     daemons(url = local_url(), dispatcher = NA),
-    cran = TRUE,
     error = TRUE,
     transform = normalize_if_error
   )
-  expect_snapshot(daemons(url = host_url), cran = TRUE, error = TRUE)
-  expect_snapshot(daemon("URL"), cran = TRUE, error = TRUE)
-  expect_snapshot(launch_local(1L), cran = TRUE, error = TRUE)
-  expect_snapshot(race_mirai(list()), cran = TRUE, error = TRUE)
+  expect_snapshot(daemons(url = host_url), error = TRUE)
+  expect_snapshot(daemon("URL"), error = TRUE)
+  expect_snapshot(launch_local(1L), error = TRUE)
+  expect_snapshot(race_mirai(list()), error = TRUE)
   expect_false(daemons_set())
-  expect_snapshot(require_daemons(), cran = TRUE, error = TRUE)
+  expect_snapshot(require_daemons(), error = TRUE)
 })
 
 test_that("daemon errors are independent of cli availability", {
@@ -49,8 +43,8 @@ test_that("daemon errors are independent of cli availability", {
     on.exit(restore_binding(ns, "cli_enabled", original_cli_enabled), add = TRUE)
   }
 
-  expect_snapshot(mirai:::stop_d(NULL), cran = TRUE, error = TRUE)
-  expect_snapshot(mirai:::stop_d("default"), cran = TRUE, error = TRUE)
+  expect_snapshot(mirai:::stop_d(NULL), error = TRUE)
+  expect_snapshot(mirai:::stop_d("default"), error = TRUE)
 })
 
 test_that("URL and remote configurations are constructed", {
@@ -96,7 +90,7 @@ test_that("conditions and developer interfaces retain their contracts", {
   expect_equal(mirai:::.DollarNames.miraiError(r, "c"), "class")
   expect_true(mirai:::is.promising.mirai())
   expect_true(mirai:::is.promising.mirai_map())
-  expect_snapshot(everywhere({}), cran = TRUE, error = TRUE)
+  expect_snapshot(everywhere({}), error = TRUE)
   expect_null(nextstream())
   for (i in 0:4) {
     expect_type(nextcode(i), "character")

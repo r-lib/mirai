@@ -2,7 +2,7 @@ test_that("Posit Workbench fetch requires a server address off Workbench", {
   if (nzchar(Sys.getenv("RS_SERVER_ADDRESS"))) {
     skip("Running in Posit Workbench")
   }
-  expect_snapshot(mirai:::posit_workbench_fetch("api/test"), cran = TRUE, error = TRUE)
+  expect_snapshot(mirai:::posit_workbench_fetch("api/test"), error = TRUE)
 })
 
 test_that("Posit Workbench launch data and browser cookie fallback work", {
@@ -90,12 +90,8 @@ test_that("Posit Workbench launch data and browser cookie fallback work", {
   expect_equal(decoded[["kwparams"]][["job"]][["name"]], "analysis_42")
   expect_equal(decoded[["kwparams"]][["job"]][["cluster"]], "k8s-cluster")
   expect_equal(decoded[["kwparams"]][["job"]][["resourceProfile"]], "small")
-  expect_snapshot(mirai:::posit_workbench_data(cluster = "no-such"), cran = TRUE, error = TRUE)
-  expect_snapshot(
-    mirai:::posit_workbench_data(resource_profile = "no-such"),
-    cran = TRUE,
-    error = TRUE
-  )
+  expect_snapshot(mirai:::posit_workbench_data(cluster = "no-such"), error = TRUE)
+  expect_snapshot(mirai:::posit_workbench_data(resource_profile = "no-such"), error = TRUE)
   decoded <- secretbase::jsondec(mirai:::posit_workbench_data(cpus = 4, memory = 8192))
   expect_null(decoded[["kwparams"]][["job"]][["resourceProfile"]])
   expect_equal(decoded[["kwparams"]][["job"]][["resources"]][["cpus"]], 4)
@@ -156,6 +152,6 @@ test_that("Posit Workbench launch data and browser cookie fallback work", {
   expect_type(mirai:::posit_workbench_url(), "character")
   expect_type(mirai:::posit_workbench_headers(), "character")
   if (!nzchar(mirai:::posit_workbench_headers()[["Cookie"]])) {
-    expect_snapshot(mirai:::posit_workbench_data(), cran = TRUE, error = TRUE)
+    expect_snapshot(mirai:::posit_workbench_data(), error = TRUE)
   }
 })
