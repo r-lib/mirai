@@ -174,15 +174,19 @@ Be careful passing functions or environments to
 environments include parent environments. You may be passing more than
 intended.
 
-Use `lobstr::obj_size()` from the lobstr package to check actual object
-size (more accurate than base R’s `object.size`).
+Use
+[`lobstr::obj_size()`](https://lobstr.r-lib.org/reference/obj_size.html)
+from the lobstr package to check actual object size (more accurate than
+base R’s `object.size`).
 
 **Mitigation for large objects:**
 
-- **Functions**: Use `carrier::crate()` from the carrier package (used
-  in purrr). This ensures only necessary components are ‘crated’ with
-  the function. To crate an existing function, use an anonymous function
-  (supplying anything required by `fn` via `...`):
+- **Functions**: Use
+  [`carrier::crate()`](https://rdrr.io/pkg/carrier/man/crate.html) from
+  the carrier package (used in purrr). This ensures only necessary
+  components are ‘crated’ with the function. To crate an existing
+  function, use an anonymous function (supplying anything required by
+  `fn` via `...`):
 
 ``` r
 

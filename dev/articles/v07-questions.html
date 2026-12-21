@@ -231,20 +231,20 @@ process.</p>
 via <code>...</code> or <code>.args</code>. Functions include their
 closure (enclosing environment), and environments include parent
 environments. You may be passing more than intended.</p>
-<p>Use <code>lobstr::obj_size()</code> from the lobstr package to check
+<p>Use <code><a href="https://lobstr.r-lib.org/reference/obj_size.html" class="external-link">lobstr::obj_size()</a></code> from the lobstr package to check
 actual object size (more accurate than base R’s
 <code>object.size</code>).</p>
 <p><strong>Mitigation for large objects:</strong></p>
 <ul>
 <li>
-<strong>Functions</strong>: Use <code>carrier::crate()</code> from
+<strong>Functions</strong>: Use <code><a href="https://rdrr.io/pkg/carrier/man/crate.html" class="external-link">carrier::crate()</a></code> from
 the carrier package (used in purrr). This ensures only necessary
 components are ‘crated’ with the function. To crate an existing
 function, use an anonymous function (supplying anything required by
 <code>fn</code> via <code>...</code>):</li>
 </ul>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">func</span> <span class="op">&lt;-</span> <span class="fu">carrier</span><span class="fu">::</span><span class="fu">crate</span><span class="op">(</span>\<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu">fn</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, fn <span class="op">=</span> <span class="va">fn</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">func</span> <span class="op">&lt;-</span> <span class="fu">carrier</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/carrier/man/crate.html" class="external-link">crate</a></span><span class="op">(</span>\<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu">fn</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, fn <span class="op">=</span> <span class="va">fn</span><span class="op">)</span></span></code></pre></div>
 <ul>
 <li>
 <strong>Environments</strong>: Consider

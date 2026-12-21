@@ -498,7 +498,7 @@ dominate evaluation time.
 The [`mori`](https://mori.r-lib.org) package provides shared-memory R
 objects that local daemons read in place, without copying. Wrap an
 atomic vector, list, or dataframe with
-[`mori::share()`](https://rdrr.io/pkg/mori/man/share.html):
+[`mori::share()`](https://mori.r-lib.org/reference/share.html):
 
 ``` r
 
