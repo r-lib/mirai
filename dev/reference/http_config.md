@@ -131,7 +131,7 @@ tryCatch(http_config(), error = identity)
 #> $url
 #> function () 
 #> pwb_url()
-#> <bytecode: 0x5654e0af3e68>
+#> <bytecode: 0x5581cdd58e48>
 #> <environment: namespace:mirai>
 #> 
 #> $method
@@ -140,13 +140,13 @@ tryCatch(http_config(), error = identity)
 #> $headers
 #> function () 
 #> pwb_headers()
-#> <bytecode: 0x5654e0af44f8>
+#> <bytecode: 0x5581cdd5c5e8>
 #> <environment: namespace:mirai>
 #> 
 #> $data
 #> function (...) 
 #> pwb_data(...)
-#> <bytecode: 0x5654e0af4bf8>
+#> <bytecode: 0x5581cdd5bf58>
 #> <environment: namespace:mirai>
 #> 
 #> $dots
@@ -182,7 +182,7 @@ http_config(
 #> function () 
 #> c(Authorization = sprintf("Bearer %s", Sys.getenv("MY_API_KEY")), 
 #>     `X-API-Version` = "2")
-#> <environment: 0x5654e0b06d80>
+#> <environment: 0x5581cdd4e578>
 #> 
 #> $data
 #> [1] "{\"command\": \"%s\"}"

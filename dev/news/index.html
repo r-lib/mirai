@@ -26,6 +26,7 @@
     <li><a class="dropdown-item" href="../articles/v05-opentelemetry.html">mirai - OpenTelemetry</a></li>
     <li><a class="dropdown-item" href="../articles/v06-packages.html">mirai - For Package Authors</a></li>
     <li><a class="dropdown-item" href="../articles/v07-questions.html">mirai - Community FAQs</a></li>
+    <li><a class="dropdown-item" href="../articles/v08-render.html">mirai - Evaluate Document Chunks on Daemons</a></li>
   </ul></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -54,6 +55,10 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="mirai-development-version">mirai (development version)<a class="anchor" aria-label="anchor" href="#mirai-development-version"></a></h2>
+<div class="section level5">
+<h5 id="new-features-development-version">New Features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h5>
+<ul><li>Adds <code><a href="../reference/register_render.html">register_render()</a></code>, which registers mirai as the evaluation executor for knitr / litedown chunk routing. R code chunks tagged with a <code>#| compute:</code> chunk option then evaluate on a mirai daemon instead of in the host session.</li>
+</ul></div>
 <div class="section level5">
 <h5 id="updates-development-version">Updates<a class="anchor" aria-label="anchor" href="#updates-development-version"></a></h5>
 <ul><li>Local daemons are now launched from a static script rather than <code>Rscript -e</code>, leaving no temporary command file on Windows, and package tests no longer need to sleep after <code>daemons(0)</code> (<a href="https://github.com/r-lib/mirai/issues/675" class="external-link">#675</a>).</li>

@@ -280,6 +280,11 @@ in this project you agree to abide by its terms.
   [`stop_cluster()`](https://mirai.r-lib.org/dev/reference/make_cluster.md)
   : Make Mirai Cluster
 
+## Rendering
+
+- [`register_render()`](https://mirai.r-lib.org/dev/reference/register_render.md)
+  : Evaluate Rendered Code Chunks on Daemons
+
 ## Utilities
 
 - [`is_mirai()`](https://mirai.r-lib.org/dev/reference/is_mirai.md)
@@ -317,3 +322,5 @@ in this project you agree to abide by its terms.
   Authors](https://mirai.r-lib.org/dev/articles/v06-packages.md):
 - [mirai - Community
   FAQs](https://mirai.r-lib.org/dev/articles/v07-questions.md):
+- [mirai - Evaluate Document Chunks on
+  Daemons](https://mirai.r-lib.org/dev/articles/v08-render.md):

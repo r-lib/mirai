@@ -2,6 +2,14 @@
 
 ## mirai (development version)
 
+##### New Features
+
+- Adds
+  [`register_render()`](https://mirai.r-lib.org/dev/reference/register_render.md),
+  which registers mirai as the evaluation executor for knitr / litedown
+  chunk routing. R code chunks tagged with a `#| compute:` chunk option
+  then evaluate on a mirai daemon instead of in the host session.
+
 ##### Updates
 
 - Local daemons are now launched from a static script rather than

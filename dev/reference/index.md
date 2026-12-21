@@ -80,6 +80,11 @@
   [`stop_cluster()`](https://mirai.r-lib.org/dev/reference/make_cluster.md)
   : Make Mirai Cluster
 
+## Rendering
+
+- [`register_render()`](https://mirai.r-lib.org/dev/reference/register_render.md)
+  : Evaluate Rendered Code Chunks on Daemons
+
 ## Utilities
 
 - [`is_mirai()`](https://mirai.r-lib.org/dev/reference/is_mirai.md)

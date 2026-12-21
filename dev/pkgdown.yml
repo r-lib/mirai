@@ -10,7 +10,8 @@ articles:
   v05-opentelemetry: v05-opentelemetry.html
   v06-packages: v06-packages.html
   v07-questions: v07-questions.html
-last_built: 2026-12-21T10:22Z
+  v08-render: v08-render.html
+last_built: 2026-12-21T12:04Z
 urls:
   reference: https://mirai.r-lib.org/reference
   article: https://mirai.r-lib.org/articles

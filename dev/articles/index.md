@@ -18,3 +18,5 @@
   Authors](https://mirai.r-lib.org/dev/articles/v06-packages.md):
 - [mirai - Community
   FAQs](https://mirai.r-lib.org/dev/articles/v07-questions.md):
+- [mirai - Evaluate Document Chunks on
+  Daemons](https://mirai.r-lib.org/dev/articles/v08-render.md):
