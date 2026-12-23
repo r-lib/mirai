@@ -57,17 +57,17 @@ and named pipes on Windows.
 
 ``` r
 host_url()
-#>                enp39s0                docker0 
-#> "tcp://10.0.143.235:0"   "tcp://172.17.0.1:0" 
+#>                 eth0              docker0 
+#>  "tcp://10.1.1.24:0" "tcp://172.17.0.1:0" 
 host_url(tls = TRUE)
-#>                    enp39s0                    docker0 
-#> "tls+tcp://10.0.143.235:0"   "tls+tcp://172.17.0.1:0" 
+#>                     eth0                  docker0 
+#>  "tls+tcp://10.1.1.24:0" "tls+tcp://172.17.0.1:0" 
 host_url(tls = TRUE, port = 5555)
-#>                       enp39s0                       docker0 
-#> "tls+tcp://10.0.143.235:5555"   "tls+tcp://172.17.0.1:5555" 
+#>                        eth0                     docker0 
+#>  "tls+tcp://10.1.1.24:5555" "tls+tcp://172.17.0.1:5555" 
 
 local_url()
-#> [1] "abstract://file19986004af48"
+#> [1] "abstract://file1d7a6432af68"
 local_url(tcp = TRUE)
 #> [1] "tcp://127.0.0.1:0"
 local_url(tcp = TRUE, port = 5555)
