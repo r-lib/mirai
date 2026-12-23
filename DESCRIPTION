@@ -40,7 +40,6 @@ Enhances:
 VignetteBuilder: 
     litedown
 Remotes:
-    yihui/knitr,
     r-lib/nanonext
 Config/Needs/coverage: rlang
 Config/Needs/website: tidyverse/tidytemplate
