@@ -5,6 +5,12 @@ test_that("local and ephemeral daemons use the static script launcher", {
   expect_true(any(startsWith(launch_args, "--file=") & endsWith(launch_args, "mirai-child.R")))
 })
 
+test_that("the static script launcher leaves the global environment empty", {
+  skip_unless_extended_connection()
+
+  expect_identical(mirai(ls(globalenv(), all.names = TRUE))[], character())
+})
+
 test_that("host mirai task evaluation works", {
   skip_unless_connection()
   local_rng_state()
