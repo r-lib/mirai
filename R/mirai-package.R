@@ -54,7 +54,7 @@
     },
     Windows = {
       .command <<- file.path(R.home("bin"), "Rscript.exe")
-      .urlscheme <<- "ipc://"
+      .urlscheme <<- "winpipe://"
     },
     {
       .command <<- file.path(R.home("bin"), "Rscript")

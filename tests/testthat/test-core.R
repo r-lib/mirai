@@ -53,6 +53,9 @@ test_that("URL and remote configurations are constructed", {
   expect_true(all(startsWith(host_url(tls = TRUE), "tls")))
   expect_true(all(grepl("5555", host_url(port = 5555), fixed = TRUE)))
   expect_equal(local_url(tcp = TRUE), "tcp://127.0.0.1:0")
+  if (.Platform$OS.type == "windows") {
+    expect_true(startsWith(local_url(), "winpipe://"))
+  }
   expect_true(grepl("5555", local_url(tcp = TRUE, port = 5555), fixed = TRUE))
   expect_type(ssh_config("ssh://remotehost"), "list")
   expect_type(ssh_config("ssh://remotehost", tunnel = TRUE), "list")
