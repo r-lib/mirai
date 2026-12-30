@@ -688,7 +688,7 @@ args_daemon_disp <- function(url, dots, rs = NULL, tls = NULL) {
   sprintf("mirai::daemon(\"%s\"%s%s)", url, dots, parse_tls(tls))
 }
 
-inproc_url <- function() sprintf("inproc://%s", random(12L))
+inproc_url <- function() sprintf("inproc://%s", basename(tempfile()))
 
 to_hex <- function(x) paste(charToRaw(enc2utf8(x)), collapse = "")
 

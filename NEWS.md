@@ -1,10 +1,15 @@
 # mirai (development version)
 
+#### New Features
+
+* Adds `register_render()`, which registers mirai as the evaluation executor for knitr / litedown chunk routing. R code chunks tagged with a `#| compute:` chunk option then evaluate on a mirai daemon instead of in the host session.
+
 #### Updates
 
 * Local daemons are now launched from a static script rather than `Rscript -e`, leaving no temporary command file on Windows, and package tests no longer need to sleep after `daemons(0)` (#675).
 * Improves performance by reducing NNG task-thread contention in nanonext.
 * Fixes `mirai_map()` argument matching for one-column matrices with row names. Column names match arguments by name, and unnamed columns match by position (#673).
+* `local_url()` and in-process URLs now use `tempfile()`-based names; on macOS and other non-Linux POSIX platforms only, local Unix domain sockets also use `tempdir()` instead of `/tmp`.
 
 # mirai 2.7.4
 

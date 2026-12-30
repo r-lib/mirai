@@ -54,6 +54,7 @@ export(nextget)
 export(nextstream)
 export(on_daemon)
 export(race_mirai)
+export(register_render)
 export(register_serial)
 export(remote_config)
 export(require_daemons)
@@ -97,7 +98,6 @@ importFrom(nanonext,
   parse_url,
   pipe_notify,
   race_aio,
-  random,
   reap,
   recv,
   recv_aio,
