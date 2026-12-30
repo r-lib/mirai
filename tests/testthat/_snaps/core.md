@@ -93,7 +93,7 @@
       daemon("URL")
     Condition
       Error in `dial()`:
-      ! 3 | Invalid argument
+      ! NNG URL error
 
 ---
 

@@ -29,7 +29,7 @@ test_that("mirai and daemon inputs are validated", {
     transform = normalize_if_error
   )
   expect_snapshot(daemons(url = host_url), error = TRUE)
-  expect_snapshot(daemon("URL"), error = TRUE)
+  expect_snapshot(daemon("URL"), error = TRUE, transform = normalize_dial_error)
   expect_snapshot(launch_local(1L), error = TRUE)
   expect_snapshot(race_mirai(list()), error = TRUE)
   expect_false(daemons_set())
@@ -53,6 +53,9 @@ test_that("URL and remote configurations are constructed", {
   expect_true(all(startsWith(host_url(tls = TRUE), "tls")))
   expect_true(all(grepl("5555", host_url(port = 5555), fixed = TRUE)))
   expect_equal(local_url(tcp = TRUE), "tcp://127.0.0.1:0")
+  if (.Platform$OS.type == "windows") {
+    expect_true(startsWith(local_url(), "winpipe://"))
+  }
   expect_true(grepl("5555", local_url(tcp = TRUE, port = 5555), fixed = TRUE))
   expect_type(ssh_config("ssh://remotehost"), "list")
   expect_type(ssh_config("ssh://remotehost", tunnel = TRUE), "list")
