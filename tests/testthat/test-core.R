@@ -29,7 +29,7 @@ test_that("mirai and daemon inputs are validated", {
     transform = normalize_if_error
   )
   expect_snapshot(daemons(url = host_url), error = TRUE)
-  expect_snapshot(daemon("URL"), error = TRUE)
+  expect_snapshot(daemon("URL"), error = TRUE, transform = normalize_dial_error)
   expect_snapshot(launch_local(1L), error = TRUE)
   expect_snapshot(race_mirai(list()), error = TRUE)
   expect_false(daemons_set())

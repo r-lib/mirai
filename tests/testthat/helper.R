@@ -36,6 +36,10 @@ normalize_if_error <- function(x) {
   gsub("Error in `if [^`]+`:", "Error:", x)
 }
 
+normalize_dial_error <- function(x) {
+  gsub("! (3|9) \\| (Invalid argument|Not supported)", "! NNG URL error", x)
+}
+
 mock_binding <- function(ns, name, value) {
   original <- ns[[name]]
   unlockBinding(name, ns)
