@@ -18,6 +18,11 @@
   ([\#675](https://github.com/r-lib/mirai/issues/675)).
 - Improves performance by reducing NNG task-thread contention in
   nanonext.
+- Fixes
+  [`mirai_map()`](https://mirai.r-lib.org/dev/reference/mirai_map.md)
+  argument matching for one-column matrices with row names. Column names
+  match arguments by name, and unnamed columns match by position
+  ([\#673](https://github.com/r-lib/mirai/issues/673)).
 - [`local_url()`](https://mirai.r-lib.org/dev/reference/host_url.md) and
   in-process URLs now use
   [`tempfile()`](https://rdrr.io/r/base/tempfile.html)-based names; on

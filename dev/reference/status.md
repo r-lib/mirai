@@ -60,7 +60,7 @@ status()
 #> [1] 0
 #> 
 #> $daemons
-#> [1] "inproc://file199e1007ada5"
+#> [1] "inproc://file196a72ffe278"
 #> 
 daemons(0)
 ```
