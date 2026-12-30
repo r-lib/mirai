@@ -102,7 +102,7 @@
 <li>
 <code>.command</code>, <code>.runner</code>, <code>.urlscheme</code>, <code>cli_enabled</code> — populated in <code>.onLoad</code>
 </li>
-</ul><p><code>.onLoad</code> sets the URL scheme by platform: <code>abstract://</code> (Linux abstract Unix sockets), <code>ipc:///tmp/</code> (macOS/POSIX Unix sockets), <code>ipc://</code> (Windows named pipes). Override via <code>url</code> argument to <code><a href="reference/daemons.html">daemons()</a></code>.</p>
+</ul><p><code>.onLoad</code> sets the URL scheme by platform: <code>abstract://</code> (Linux abstract Unix sockets), <code>ipc:///tmp/</code> (macOS/POSIX Unix sockets), <code>winpipe://</code> (Windows named pipes). Override via <code>url</code> argument to <code><a href="reference/daemons.html">daemons()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="codebase-shape-r-10-files">Codebase shape (<code>R/</code>, 10 files)<a class="anchor" aria-label="anchor" href="#codebase-shape-r-10-files"></a></h2>

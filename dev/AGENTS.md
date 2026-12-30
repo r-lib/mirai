@@ -72,7 +72,7 @@ These are dot-prefixed and inscrutable on first read:
   `.onLoad`
 
 `.onLoad` sets the URL scheme by platform: `abstract://` (Linux abstract
-Unix sockets), `ipc:///tmp/` (macOS/POSIX Unix sockets), `ipc://`
+Unix sockets), `ipc:///tmp/` (macOS/POSIX Unix sockets), `winpipe://`
 (Windows named pipes). Override via `url` argument to
 [`daemons()`](https://mirai.r-lib.org/dev/reference/daemons.md).
 

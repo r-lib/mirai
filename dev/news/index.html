@@ -61,7 +61,8 @@
 </ul></div>
 <div class="section level5">
 <h5 id="updates-development-version">Updates<a class="anchor" aria-label="anchor" href="#updates-development-version"></a></h5>
-<ul><li>Local daemons are now launched from a static script rather than <code>Rscript -e</code>, leaving no temporary command file on Windows, and package tests no longer need to sleep after <code>daemons(0)</code> (<a href="https://github.com/r-lib/mirai/issues/675" class="external-link">#675</a>).</li>
+<ul><li>Uses NNG 2-compatible ‘winpipe://’ URLs for named pipes on Windows.</li>
+<li>Local daemons are now launched from a static script rather than <code>Rscript -e</code>, leaving no temporary command file on Windows, and package tests no longer need to sleep after <code>daemons(0)</code> (<a href="https://github.com/r-lib/mirai/issues/675" class="external-link">#675</a>).</li>
 <li>Improves performance by reducing NNG task-thread contention in nanonext.</li>
 <li>Fixes <code><a href="../reference/mirai_map.html">mirai_map()</a></code> argument matching for one-column matrices with row names. Column names match arguments by name, and unnamed columns match by position (<a href="https://github.com/r-lib/mirai/issues/673" class="external-link">#673</a>).</li>
 <li>
