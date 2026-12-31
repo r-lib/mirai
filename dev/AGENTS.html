@@ -55,85 +55,66 @@
 
 <div id="agentsmd" class="section level1">
 
-<p>Guidance for AI coding agents working <strong>on</strong> the mirai package. mirai is a minimalist async / parallel / distributed evaluation framework for R, built on nanonext + NNG. R &gt;= 3.6, only runtime dependency is nanonext.</p>
-<p>Claude Code users: add <code>.claude/CLAUDE.md</code> containing <code>@../AGENTS.md</code> to import this file (<code>.claude/</code> is gitignored).</p>
-<div class="section level2">
-<h2 id="skill-vs-this-file">Skill vs. this file<a class="anchor" aria-label="anchor" href="#skill-vs-this-file"></a></h2>
-<p><code>inst/skills/r-mirai/SKILL.md</code> is LLM-targeted guidance for <em>writing user code that calls mirai</em>. It ships in the package and to end users via the <code>r-lib</code> plugin in <a href="https://github.com/posit-dev/skills" class="external-link">posit-dev/skills</a>. When helping a user <em>use</em> mirai, defer to the skill. <strong>This file is for working on the package source.</strong></p>
-</div>
+<p>Use these instructions for changes to the mirai package source. For code that uses mirai, use <code>inst/skills/r-mirai/SKILL.md</code>.</p>
+<p>Support R &gt;= 3.6. Keep nanonext as the only runtime dependency.</p>
 <div class="section level2">
 <h2 id="commands">Commands<a class="anchor" aria-label="anchor" href="#commands"></a></h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="va">NOT_CRAN</span><span class="op">=</span>false <span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'testthat::test_local()'</span>  <span class="co"># reduced development suite</span></span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="va">NOT_CRAN</span><span class="op">=</span>true <span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'testthat::test_local()'</span>   <span class="co"># extended development suite</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'devtools::document()'</span>                   <span class="co"># roxygen2 -&gt; man/, NAMESPACE</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="ex">Rscript</span> dev/vignettes/precompile.R                  <span class="co"># rebuild pre-compiled vignettes</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rmarkdown::render("README.Rmd")'</span>        <span class="co"># rebuild README</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="ex">R</span> CMD build <span class="at">--compact-vignettes</span><span class="op">=</span>gs+qpdf .</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">env</span> <span class="at">-u</span> NOT_CRAN R CMD check <span class="at">--no-manual</span> mirai_<span class="pp">*</span>.tar.gz</span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="va">NOT_CRAN</span><span class="op">=</span>true <span class="ex">R</span> CMD check <span class="at">--no-manual</span> mirai_<span class="pp">*</span>.tar.gz</span></code></pre></div>
-<ul><li>Tests use sequential testthat 3e. <code>NOT_CRAN=true</code> gates extended tests (daemon connectivity, dispatcher).</li>
-<li>
-<code>test_local()</code> sets <code>NOT_CRAN=true</code> when the variable is unset. Set <code>NOT_CRAN=false</code> explicitly to verify the reduced suite through this entry point; the unset-variable <code>R CMD check</code> is the authoritative CRAN-like verification.</li>
-</ul></div>
-<div class="section level2">
-<h2 id="vignettes-are-pre-compiled">Vignettes are pre-compiled<a class="anchor" aria-label="anchor" href="#vignettes-are-pre-compiled"></a></h2>
-<p>Vignettes need live daemon connections, so committed <code>vignettes/v0X-*.Rmd</code> are <em>outputs</em>, not sources. To change a vignette:</p>
-<ol style="list-style-type: decimal"><li>Edit <code>dev/vignettes/_v0X-*.Rmd</code>.</li>
-<li>
-<code>source("dev/vignettes/precompile.R")</code> — uses <code><a href="https://rdrr.io/pkg/knitr/man/knit.html" class="external-link">knitr::knit</a></code> to write <code>vignettes/v0X-*.Rmd</code>.</li>
-<li>At install/check time, the declared <code>VignetteBuilder</code> is <strong>litedown</strong> (not knitr), which renders the already-knit <code>.Rmd</code>.</li>
-</ol><p>Never edit <code>vignettes/v0X-*.Rmd</code> directly.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="va">NOT_CRAN</span><span class="op">=</span>false <span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'testthat::test_local()'</span>  <span class="co"># reduced suite</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="va">NOT_CRAN</span><span class="op">=</span>true <span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'testthat::test_local()'</span>   <span class="co"># extended suite</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'devtools::document()'</span>                   <span class="co"># regenerate man/ and NAMESPACE</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'rmarkdown::render("README.Rmd")'</span>        <span class="co"># rebuild README</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="ex">R</span> CMD build <span class="at">--compact-vignettes</span><span class="op">=</span>gs+qpdf .</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">env</span> <span class="at">-u</span> NOT_CRAN R CMD check <span class="at">--no-manual</span> mirai_<span class="pp">*</span>.tar.gz</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="va">NOT_CRAN</span><span class="op">=</span>true <span class="ex">R</span> CMD check <span class="at">--no-manual</span> mirai_<span class="pp">*</span>.tar.gz</span></code></pre></div>
+<p>Tests use sequential testthat 3e. If <code>NOT_CRAN</code> is unset, <code>test_local()</code> sets it to <code>true</code>. For the authoritative CRAN-like check, use the command with <code>env -u NOT_CRAN</code>.</p>
 </div>
 <div class="section level2">
-<h2 id="formatter">Formatter<a class="anchor" aria-label="anchor" href="#formatter"></a></h2>
-<p>Air, configured in <code>air.toml</code>: width 100, 2-space indent, <code>persistent-line-breaks = false</code>.</p>
+<h2 id="generated-files-and-formatting">Generated files and formatting<a class="anchor" aria-label="anchor" href="#generated-files-and-formatting"></a></h2>
+<ul><li>Use roxygen2 with Markdown. Never edit <code>NAMESPACE</code> directly.</li>
+<li>Format R code with Air. The <code>air.toml</code> configuration sets a 100-column width, 2-space indentation, and <code>persistent-line-breaks = false</code>.</li>
+</ul><div class="section level3">
+<h3 id="vignettes">Vignettes<a class="anchor" aria-label="anchor" href="#vignettes"></a></h3>
+<p>Edit <code>dev/vignettes/_v0X-*.Rmd</code>. Then run <code>Rscript dev/vignettes/precompile.R</code>. Never edit the generated <code>vignettes/v0X-*.Rmd</code> files.</p>
+<p>The litedown vignette builder renders the generated files during installation and checks.</p>
+</div>
 </div>
 <div class="section level2">
-<h2 id="internal-state-package-level-envs-in-rmirai-packager">Internal state (package-level envs in <code>R/mirai-package.R</code>)<a class="anchor" aria-label="anchor" href="#internal-state-package-level-envs-in-rmirai-packager"></a></h2>
-<p>These are dot-prefixed and inscrutable on first read:</p>
+<h2 id="source-map">Source map<a class="anchor" aria-label="anchor" href="#source-map"></a></h2>
 <ul><li>
-<code>.</code> — current compute profile, key <code>"cp"</code> (default <code>"default"</code>)</li>
+<code>R/parallel.R</code> — <code><a href="reference/make_cluster.html">make_cluster()</a></code>, the alternative communications backend for the <code>parallel</code> package.</li>
 <li>
-<code>..</code> — compute profile configs (URLs, sockets, connection state)</li>
-<li>
-<code>.opts</code> — <code><a href="reference/mirai_map.html">mirai_map()</a></code> collection options (<code>.flat</code>, <code>.progress</code>, <code>.stop</code>)</li>
-<li>
-<code>._</code> — error message templates, <code>hash = TRUE</code> for fast lookup</li>
-<li>
-<code>.command</code>, <code>.runner</code>, <code>.urlscheme</code>, <code>cli_enabled</code> — populated in <code>.onLoad</code>
-</li>
-</ul><p><code>.onLoad</code> sets the URL scheme by platform: <code>abstract://</code> (Linux abstract Unix sockets), <code>ipc:///tmp/</code> (macOS/POSIX Unix sockets), <code>winpipe://</code> (Windows named pipes). Override via <code>url</code> argument to <code><a href="reference/daemons.html">daemons()</a></code>.</p>
-</div>
-<div class="section level2">
-<h2 id="codebase-shape-r-10-files">Codebase shape (<code>R/</code>, 10 files)<a class="anchor" aria-label="anchor" href="#codebase-shape-r-10-files"></a></h2>
-<p>Most filenames are self-explanatory. Non-obvious mappings:</p>
+<code>R/next.R</code> — <code><a href="reference/nextstream.html">nextstream()</a></code> and <code><a href="reference/nextstream.html">nextget()</a></code>, the developer interface for packages that extend mirai.</li>
+<li>nanonext implements the dispatcher in C. mirai launches and queries it through <code>nanonext::.dispatcher_*</code>. Do not add NEWS entries for changes internal to nanonext.</li>
+</ul><p>Package-level environments in <code>R/mirai-package.R</code>:</p>
 <ul><li>
-<code>parallel.R</code> — <code><a href="reference/make_cluster.html">make_cluster()</a></code>, the official alternative communications backend for R’s <code>parallel</code> package.</li>
+<code>.</code> — current compute profile, key <code>"cp"</code> (default <code>"default"</code>).</li>
 <li>
-<code>next.R</code> — <code><a href="reference/nextstream.html">nextstream()</a></code>/<code><a href="reference/nextstream.html">nextget()</a></code>, the developer interface for packages extending mirai.</li>
-<li>The dispatcher itself is implemented in C <strong>inside nanonext</strong>; mirai only launches/queries it via <code>nanonext::.dispatcher_*</code>. (No NEWS entries needed for nanonext-internal additions.)</li>
-</ul></div>
-<div class="section level2">
-<h2 id="evaluation-model-load-bearing-when-changing-core">Evaluation model (load-bearing when changing core)<a class="anchor" aria-label="anchor" href="#evaluation-model-load-bearing-when-changing-core"></a></h2>
-<p>mirai expressions evaluate in a <strong>clean environment</strong>, not the daemon’s global env. Objects passed via <code>.args</code> populate that local env; objects in <code>...</code> are assigned to the daemon’s global env (and persist across subsequent calls on that daemon). There is <strong>no closure capture from the host</strong> — every dependency must be passed explicitly.</p>
-<p><code>dispatcher = TRUE</code> (default): FIFO scheduling, <code><a href="reference/stop_mirai.html">stop_mirai()</a></code> cancellation, custom serialization. <code>dispatcher = FALSE</code>: round-robin, lower overhead, no cancellation/serialization.</p>
+<code>..</code> — compute profile configurations (URLs, sockets, connection state).</li>
+<li>
+<code>.opts</code> — <code><a href="reference/mirai_map.html">mirai_map()</a></code> collection options (<code>.flat</code>, <code>.progress</code>, <code>.stop</code>).</li>
+<li>
+<code>._</code> — error message templates, with <code>hash = TRUE</code> for fast lookup.</li>
+<li>
+<code>.command</code>, <code>.runner</code>, <code>.urlscheme</code>, <code>cli_enabled</code> — populated by <code>.onLoad</code>.</li>
+</ul><p><code>.onLoad</code> selects the URL scheme by platform: <code>abstract://</code> (Linux abstract Unix sockets), <code>ipc:///tmp/</code> (macOS/POSIX Unix sockets), or <code>winpipe://</code> (Windows named pipes). The <code>url</code> argument to <code><a href="reference/daemons.html">daemons()</a></code> overrides this scheme.</p>
 </div>
+<div class="section level2">
+<h2 id="core-contracts">Core contracts<a class="anchor" aria-label="anchor" href="#core-contracts"></a></h2>
+<p>mirai expressions evaluate in a clean environment, not the daemon global environment. Objects in <code>.args</code> populate the local environment. Objects in <code>...</code> go to the daemon global environment and persist across calls on that daemon. mirai does not capture closures from the host. Pass every dependency explicitly.</p>
+<ul><li>
+<code>dispatcher = TRUE</code> uses FIFO scheduling and supports <code><a href="reference/stop_mirai.html">stop_mirai()</a></code> cancellation and custom serialization.</li>
+<li>
+<code>dispatcher = FALSE</code> uses round-robin scheduling with lower overhead, but no cancellation or custom serialization.</li>
+</ul></div>
 <div class="section level2">
 <h2 id="error-classes">Error classes<a class="anchor" aria-label="anchor" href="#error-classes"></a></h2>
 <ul><li>
-<code>miraiError</code> — wraps daemon errors; preserves <code>$stack.trace</code> and <code>$condition.class</code>.</li>
+<code>miraiError</code> wraps daemon errors and preserves <code>$stack.trace</code> and <code>$condition.class</code>.</li>
 <li>
-<code>miraiInterrupt</code> — task cancellation.</li>
-</ul><p>Both implement <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage()</a></code> / <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionCall()</a></code>.</p>
+<code>miraiInterrupt</code> indicates task cancellation.</li>
+</ul><p>Both classes implement <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage()</a></code> and <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionCall()</a></code>.</p>
 </div>
-<div class="section level2">
-<h2 id="packaging-notes">Packaging notes<a class="anchor" aria-label="anchor" href="#packaging-notes"></a></h2>
-<ul><li>roxygen2 with markdown; <code>NAMESPACE</code> is generated — never hand-edit.</li>
-<li>Version is <code>major.minor.patch.dev</code> (current dev tag <code>.9000</code>).</li>
-<li>
-<code>AGENTS.md</code>, <code>.claude/</code>, and <code>.posit/</code> are in <code>.Rbuildignore</code> and don’t ship to CRAN.</li>
-<li>PR-comment commands (<code>.github/workflows/pr-commands.yaml</code>) — commenting <code>/document</code> runs <code>roxygen2::roxygenise()</code>; <code>/style</code> runs <code>styler::style_pkg()</code>. Both commit back to the PR branch.</li>
-</ul></div>
 </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
