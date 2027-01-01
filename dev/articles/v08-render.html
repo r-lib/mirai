@@ -149,12 +149,12 @@ profile:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#| compute: gpu</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getpid.html" class="external-link">Sys.getpid</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 26720</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 56033</span></span></code></pre></div>
 <p>An untagged chunk evaluates in the host session. The different
 process IDs show where the chunks ran:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getpid.html" class="external-link">Sys.getpid</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 26694</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 56007</span></span></code></pre></div>
 <p>Routed chunks share state only with other chunks on the same profile.
 They cannot access objects in the host session, and there is no closure
 capture from the host. Objects created by a routed chunk are not visible
@@ -194,7 +194,7 @@ required:</p>
 <code class="sourceCode R"><span><span class="co">#| compute: gpu</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">iris</span><span class="op">$</span><span class="va">Petal.Length</span>, <span class="va">iris</span><span class="op">$</span><span class="va">Sepal.Length</span>, col <span class="op">=</span> <span class="va">iris</span><span class="op">$</span><span class="va">Species</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/figure-1.png" alt="plot of chunk figure" width="100%"><p class="caption">
+<img src="figures/figure-1.svg" alt="plot of chunk figure" width="100%"><p class="caption">
 plot of chunk figure
 </p>
 </div>

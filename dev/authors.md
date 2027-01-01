@@ -18,13 +18,13 @@
 Source:
 [`DESCRIPTION`](https://github.com/r-lib/mirai/blob/main/DESCRIPTION)
 
-Gao C (2026). *mirai: Minimalist Async Evaluation Framework for R*. R
+Gao C (2027). *mirai: Minimalist Async Evaluation Framework for R*. R
 package version 2.7.4.9000, <https://mirai.r-lib.org>.
 
     @Manual{,
       title = {mirai: Minimalist Async Evaluation Framework for R},
       author = {Charlie Gao},
-      year = {2026},
+      year = {2027},
       note = {R package version 2.7.4.9000},
       url = {https://mirai.r-lib.org},
     }

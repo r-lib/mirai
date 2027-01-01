@@ -61,7 +61,7 @@ following chunk uses the `"gpu"` profile:
 
 #| compute: gpu
 Sys.getpid()
-#> [1] 26720
+#> [1] 56033
 ```
 
 An untagged chunk evaluates in the host session. The different process
@@ -70,7 +70,7 @@ IDs show where the chunks ran:
 ``` r
 
 Sys.getpid()
-#> [1] 26694
+#> [1] 56007
 ```
 
 Routed chunks share state only with other chunks on the same profile.
@@ -120,7 +120,7 @@ document’s figure directory. No additional chunk options are required:
 plot(iris$Petal.Length, iris$Sepal.Length, col = iris$Species)
 ```
 
-![plot of chunk figure](figures/figure-1.png)
+![plot of chunk figure](figures/figure-1.svg)
 
 plot of chunk figure
 
