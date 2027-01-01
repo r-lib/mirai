@@ -48,7 +48,7 @@ Add `#| compute: <profile>` to a chunk to evaluate it on a daemon. The following
 ``` r
 #| compute: gpu
 Sys.getpid()
-#> [1] 26720
+#> [1] 56033
 ```
 
 An untagged chunk evaluates in the host session. The different process IDs show where the chunks ran:
@@ -56,7 +56,7 @@ An untagged chunk evaluates in the host session. The different process IDs show 
 
 ``` r
 Sys.getpid()
-#> [1] 26694
+#> [1] 56007
 ```
 
 Routed chunks share state only with other chunks on the same profile. They cannot access objects in the host session, and there is no closure capture from the host. Objects created by a routed chunk are not visible in the host session or on other profiles. Inline R code always evaluates in the host session.
@@ -99,7 +99,7 @@ plot(iris$Petal.Length, iris$Sepal.Length, col = iris$Species)
 ```
 
 <div class="figure">
-<img src="figures/figure-1.png" alt="plot of chunk figure" width="100%" />
+<img src="figures/figure-1.svg" alt="plot of chunk figure" width="100%" />
 <p class="caption">plot of chunk figure</p>
 </div>
 

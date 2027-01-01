@@ -105,6 +105,7 @@ Routed chunks can produce figures on local and remote daemons. knitr records plo
 ```{r}
 #| label: figure
 #| compute: gpu
+#| dev: svg
 plot(iris$Petal.Length, iris$Sepal.Length, col = iris$Species)
 ```
 
