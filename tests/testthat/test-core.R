@@ -52,6 +52,12 @@ test_that("URL and remote configurations are constructed", {
   expect_type(names(host_url()), "character")
   expect_true(all(startsWith(host_url(tls = TRUE), "tls")))
   expect_true(all(grepl("5555", host_url(port = 5555), fixed = TRUE)))
+  local({
+    imports <- parent.env(getNamespace("mirai"))
+    original_ip_addr <- mock_binding(imports, "ip_addr", function() character())
+    on.exit(restore_binding(imports, "ip_addr", original_ip_addr), add = TRUE)
+    expect_identical(host_url(), sprintf("tcp://%s:0", Sys.info()[["nodename"]]))
+  })
   expect_equal(local_url(tcp = TRUE), "tcp://127.0.0.1:0")
   if (.Platform$OS.type == "windows") {
     expect_true(startsWith(local_url(), "winpipe://"))
@@ -80,6 +86,23 @@ test_that("URL and remote configurations are constructed", {
     http_config(data = '{"%s"}', cluster = "k8s", cpus = 4)$dots,
     list(cluster = "k8s", cpus = 4)
   )
+})
+
+test_that("pending mirai objects print without resolving", {
+  sock <- nanonext::socket("rep")
+  m <- nanonext::recv_aio(sock)
+  on.exit(
+    {
+      nanonext::stop_aio(m)
+      close(sock)
+    },
+    add = TRUE
+  )
+  class(m) <- c("mirai", class(m))
+
+  expect_true(unresolved(m))
+  expect_output(print(m), "< mirai [] >", fixed = TRUE)
+  expect_true(unresolved(m))
 })
 
 test_that("conditions and developer interfaces retain their contracts", {

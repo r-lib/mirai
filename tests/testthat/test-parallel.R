@@ -96,6 +96,17 @@ test_that("mirai clusters support parallel operations and RNG streams", {
   )
   expect_printable(remote_cluster)
   expect_null(stopCluster(remote_cluster))
+
+  list_remote <- remote_config(args = list(c("", "."), c("", ".")))
+  list_remote_cluster <- make_cluster(n = 2, url = local_url(), remote = list_remote)
+  on.exit(
+    {
+      if (daemons_set(attr(list_remote_cluster, "id"))) stopCluster(list_remote_cluster)
+    },
+    add = TRUE
+  )
+  expect_length(list_remote_cluster, 2L)
+  expect_null(stopCluster(list_remote_cluster))
 })
 
 test_that("load balancing handles more tasks than nodes", {

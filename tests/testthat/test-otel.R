@@ -1,3 +1,14 @@
+test_that("OpenTelemetry URL attributes handle local socket and TCP URLs", {
+  expect_identical(
+    mirai:::otel_url_attrs("ipc:///tmp/mirai-test"),
+    list(server.address = "/tmp/mirai-test", server.port = integer(), network.transport = "ipc")
+  )
+  expect_identical(
+    mirai:::otel_url_attrs("tcp://127.0.0.1:5555"),
+    list(server.address = "127.0.0.1", server.port = 5555L, network.transport = "tcp")
+  )
+})
+
 test_that("OpenTelemetry records daemon and task spans", {
   skip_unless_connection()
   skip_if_not_installed("otelsdk")

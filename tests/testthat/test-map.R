@@ -30,6 +30,8 @@ test_that("mirai_map collects results and propagates errors", {
   mres <- mirai_map(data.frame(1:3, 3:1), sum, .args = list(3L))[.flat]
   expect_identical(mres, rep(7L, 3L))
   expect_null(names(mres))
+  named_df <- data.frame(x = 1:2, y = 3:4, row.names = c("a", "b"))
+  expect_identical(mirai_map(named_df, sum)[.flat], c(a = 4L, b = 6L))
 
   add <- function(x = 10L, y = 0L) x + y
   named_col <- matrix(1:2, ncol = 1L, dimnames = list(c("a", "b"), "y"))
@@ -41,6 +43,9 @@ test_that("mirai_map collects results and propagates errors", {
 
   expect_identical(mirai_map(list(c(a = 1, b = 1, c = 1), 3), sum)[.flat], c(3, 3))
   expect_snapshot(mirai_map(list("a"), function(x) x + 1L)[.flat], error = TRUE)
+  err <- tryCatch(mirai_map(list(named = "a"), function(x) x + 1L)[.stop], error = identity)
+  expect_identical(err$location, 1L)
+  expect_identical(err$name, "named")
   expect_type(mirai_map(list(quote(1 + 2)), identity)[][[1]], "language")
   expect_s3_class(mirai_map(data.frame(x = as.Date("2020-01-01")), identity)[][[1]], "Date")
   expect_true(is_mirai_error(mirai_map(1:2, function(x) daemons(1))[][[1]]))

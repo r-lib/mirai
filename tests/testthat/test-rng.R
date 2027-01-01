@@ -1,3 +1,19 @@
+test_that("dispatcher daemons accept an explicit RNG state", {
+  skip_unless_extended_connection()
+  local_rng_state()
+  set.seed(1234L)
+  rs <- .Random.seed
+
+  url <- local_url()
+  setup <- daemons(url = url)
+  on.exit(if (daemons_set()) daemons(0L), add = TRUE)
+  expect_setup_true(setup)
+  m <- mirai(globalenv()[[".Random.seed"]])
+  expect_equal(daemon(url = url, autoexit = FALSE, maxtasks = 1L, rs = rs), 3L)
+  expect_identical(m[], rs)
+  expect_false(daemons(0L))
+})
+
 test_that("seeded daemons reproduce RNG results across compute profiles", {
   skip_unless_extended_connection()
 
